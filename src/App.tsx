@@ -1,22 +1,17 @@
 import * as React from "react"
 import InquiryDrawer, { type InquiryMode } from "@/components/InquiryDrawer"
 import RosterLightbox from "@/components/RosterLightbox"
-import HelixRibbonHero, { type HeroPortraitItem } from "@/components/ui/helix-ribbon-hero"
+import HelixRibbonHero from "@/components/ui/helix-ribbon-hero"
 import {
   ALL_ENTRIES,
   BRAND_LOGO,
   HELIX_RIBBON_PROJECTS,
+  HERO_PINNED_IMAGES,
   HERO_PORTRAIT,
   type TalentEntry,
 } from "@/data/roster"
 import { SmoothScrollProvider, useScrollColorFlow, type FlowStop } from "@/lib/motion"
 import Sections from "@/sections/Sections"
-
-const HERO_PORTRAITS: HeroPortraitItem[] = [
-  { id: ALL_ENTRIES[0].id, src: ALL_ENTRIES[0].src, alt: "Anjana Heenatigala comp card" },
-  { id: ALL_ENTRIES[1].id, src: HERO_PORTRAIT, alt: "A Model Grid model on set" },
-  { id: ALL_ENTRIES[2].id, src: ALL_ENTRIES[2].src, alt: "Influence That Drives Results" },
-]
 
 const FLOW_STOPS: FlowStop[] = [
   {
@@ -139,7 +134,8 @@ export default function App() {
           name="Grid"
           portrait={HERO_PORTRAIT}
           portraitAlt="A Model Grid model on set"
-          portraits={HERO_PORTRAITS}
+          portraits={[]}
+          pinnedImages={HERO_PINNED_IMAGES}
           projects={HELIX_RIBBON_PROJECTS}
           brand="Model Grid"
           brandLogo={BRAND_LOGO}
@@ -159,7 +155,7 @@ export default function App() {
           onTileClick={(project, _idx, rect) => {
             if (project.id) openLightbox(project.id, rect)
           }}
-          onPortraitClick={(item, rect) => {
+          onPinClick={(item, rect) => {
             if (item.id) openLightbox(item.id, rect)
           }}
         />

@@ -404,8 +404,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                     sheets={dossier.sheets}
                     open={isOpen}
                     onOpenChange={(nextOpen) => setOpenBookId(nextOpen ? dossier.id : null)}
-                    openLabel={`Open ${dossier.name}`}
-                    closeLabel={`Close ${dossier.name}`}
                     paper="#fffdf9"
                     background="transparent"
                     height={isOpen ? "clamp(520px, 72svh, 740px)" : "440px"}
@@ -771,7 +769,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 src={BRAND_LOGO}
                 alt="Model Grid"
                 referrerPolicy="no-referrer"
-                className="h-10 w-auto object-contain"
+                className="h-14 w-auto object-contain"
               />
             </a>
           </div>

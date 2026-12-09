@@ -22,6 +22,15 @@ export type HeroPortraitItem = {
   alt: string
 }
 
+export type HeroPinnedItem = {
+  id?: string
+  src: string
+  alt?: string
+  aspectRatio?: string
+  surfaceBg?: string
+  fit?: "cover" | "contain"
+}
+
 export interface HelixRibbonHeroProps {
   /** Stage height. Must be a definite length. */
   height?: string
@@ -31,10 +40,12 @@ export interface HelixRibbonHeroProps {
   greeting?: string
   /** Second line, set under the first. */
   name?: string
-  portrait: string
+  portrait?: string
   portraitAlt?: string
   /** Optional trio of images rendered in 3D scattered positions in the hero slot. */
   portraits?: HeroPortraitItem[]
+  /** Optional editorial snapshots pinned around the hero under the model layer. */
+  pinnedImages?: HeroPinnedItem[]
   /** Up to twelve ride the ribbon; the first six fill the closing grid. */
   projects: HelixProject[]
   brand?: string
@@ -52,6 +63,7 @@ export interface HelixRibbonHeroProps {
   autoPlay?: boolean
   onTileClick?: (project: HelixProject, index: number, rect?: DOMRect) => void
   onPortraitClick?: (item: HeroPortraitItem, rect?: DOMRect) => void
+  onPinClick?: (item: HeroPinnedItem, rect?: DOMRect) => void
   className?: string
 }
 
@@ -109,7 +121,29 @@ const CSS = [
   ".hrh-root{position:relative;width:100%;isolation:isolate}",
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--flow-fg,var(--hrh-fg));background:transparent;--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
-  ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
+  ".hrh-view{position:absolute;inset:0;z-index:2;pointer-events:none;perspective-origin:50% 50%}",
+  ".hrh-pins{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}",
+  ".hrh-pin{position:absolute;will-change:transform,opacity}",
+  ".hrh-pin-btn{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}",
+  ".hrh-pin-card{position:relative;width:100%;height:100%;padding:5px 5px 12px;border-radius:4px;background:rgba(247,242,234,0.94);box-shadow:0 16px 34px rgba(23,18,15,0.32),0 4px 10px rgba(23,18,15,0.18);transition:transform .28s cubic-bezier(.2,1.3,.4,1),box-shadow .28s ease}",
+  ".hrh-pin-btn:hover .hrh-pin-card{box-shadow:0 22px 44px rgba(23,18,15,0.44);transform:translateY(-4px) scale(1.06) rotate(0deg) !important}",
+  ".hrh-pin-tape{position:absolute;left:50%;top:-5px;width:36%;height:10px;background:rgba(247,242,234,0.46);border:1px solid rgba(255,255,255,0.3);transform:translateX(-50%) rotate(-3deg);backdrop-filter:blur(2px)}",
+  ".hrh-pin-frame{width:100%;height:100%;overflow:hidden;border-radius:2px;background:#241d18}",
+  ".hrh-pin-frame img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}",
+  ".hrh-pin-0{left:2.5%;top:13.5%;width:clamp(74px,7.8vw,118px)}",
+  ".hrh-pin-1{left:15%;top:11%;width:clamp(68px,7vw,108px)}",
+  ".hrh-pin-2{left:2.5%;top:43%;width:clamp(80px,8.4vw,128px)}",
+  ".hrh-pin-3{left:14.5%;top:56%;width:clamp(72px,7.4vw,112px)}",
+  ".hrh-pin-4{left:38%;top:10.5%;width:clamp(72px,7.4vw,112px)}",
+  ".hrh-pin-5{left:56%;top:11%;width:clamp(74px,7.6vw,116px)}",
+  ".hrh-pin-6{right:15.5%;top:12.5%;width:clamp(70px,7.2vw,110px)}",
+  ".hrh-pin-7{right:2.5%;top:14.5%;width:clamp(82px,8.6vw,130px)}",
+  ".hrh-pin-8{left:41.5%;bottom:6.5%;width:clamp(76px,7.8vw,120px)}",
+  ".hrh-pin-9{left:58.5%;bottom:8%;width:clamp(74px,7.6vw,116px)}",
+  ".hrh-pin-10{right:2.8%;top:44.5%;width:clamp(82px,8.6vw,130px)}",
+  ".hrh-pin-11{right:4.5%;bottom:7.5%;width:clamp(80px,8.4vw,126px)}",
+  ".hrh-root:not([data-ready=true]) .hrh-pins{visibility:hidden}",
+  ".hrh-root[data-ready=true] .hrh-pin-in{animation:hrh-pin-in .85s cubic-bezier(.16,1,.3,1) both}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
@@ -128,7 +162,7 @@ const CSS = [
   ".hrh-root[data-ready=true] .hrh-port-inner{animation:hrh-card3d .85s cubic-bezier(.2,1.3,.4,1) both}",
   ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .75s cubic-bezier(.16,1,.3,1) .5s both}",
   ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:calc(var(--hrh-g) * .68) var(--hrh-g);background:var(--flow-bg,var(--hrh-bg));font-size:13px;font-weight:600;letter-spacing:.04em;line-height:1}",
-  ".hrh-brand{display:inline-flex;align-items:center;flex-shrink:0;color:inherit;text-decoration:none}",
+  ".hrh-brand{display:inline-flex;align-items:center;flex-shrink:0;color:inherit;text-decoration:none;cursor:pointer}",
   ".hrh-brand-logo{height:36px;width:auto;object-fit:contain;background:transparent;border:0;border-radius:0;flex-shrink:0;display:block}",
   ".hrh-links{display:flex;align-items:center;gap:24px;white-space:nowrap}",
   ".hrh-links a{position:relative;color:inherit;text-decoration:none;white-space:nowrap;flex-shrink:0;text-transform:uppercase;font-size:12px;letter-spacing:.08em;opacity:.88;transition:opacity .18s ease}",
@@ -149,8 +183,10 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(55%);opacity:0}to{transform:none;opacity:1}}",
   "@keyframes hrh-card3d{from{opacity:0;transform:translateY(36px) scale(.84)}to{opacity:1;transform:none}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
+  "@keyframes hrh-pin-in{from{opacity:0;transform:translate3d(0,18px,0) scale(.9)}to{opacity:1;transform:none}}",
   "@media (max-width:767px){.hrh-links{display:none}}",
-  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade{animation:none}}",
+  "@media (max-width:639px){.hrh-pin-0{left:3%;top:12.5%;width:clamp(54px,14.5vw,74px)}.hrh-pin-4{left:37%;top:11.5%;width:clamp(52px,14vw,72px)}.hrh-pin-7{right:3%;top:13%;width:clamp(54px,14.5vw,74px)}.hrh-pin-2{left:2.5%;top:37%;width:clamp(56px,15vw,76px)}.hrh-pin-10{right:2.5%;top:39%;width:clamp(56px,15vw,76px)}.hrh-pin-6{left:4%;top:auto;bottom:25%;width:clamp(54px,14.5vw,74px)}.hrh-pin-8{left:40%;bottom:21%;width:clamp(54px,14.5vw,74px)}.hrh-pin-11{right:3.5%;bottom:23%;width:clamp(56px,15vw,76px)}.hrh-pin-1,.hrh-pin-3,.hrh-pin-5,.hrh-pin-9{display:none}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade,.hrh-root[data-ready=true] .hrh-pin-in{animation:none}}",
 ].join("\n")
 
 const px = (v: number) => v.toFixed(2) + "px"
@@ -167,6 +203,7 @@ export default function HelixRibbonHero({
   portrait,
   portraitAlt = "A Model Grid editorial portrait",
   portraits,
+  pinnedImages = [],
   projects,
   brand = "Model Grid",
   brandLogo,
@@ -180,11 +217,13 @@ export default function HelixRibbonHero({
   autoPlay = false,
   onTileClick,
   onPortraitClick,
+  onPinClick,
   className,
 }: HelixRibbonHeroProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const stageRef = React.useRef<HTMLDivElement | null>(null)
   const viewRef = React.useRef<HTMLDivElement | null>(null)
+  const pinsRef = React.useRef<HTMLDivElement | null>(null)
   const groupRef = React.useRef<HTMLDivElement | null>(null)
   const screwRef = React.useRef<HTMLDivElement | null>(null)
   const l1Ref = React.useRef<HTMLHeadingElement | null>(null)
@@ -196,15 +235,33 @@ export default function HelixRibbonHero({
 
   const portraitStack = React.useMemo<HeroPortraitItem[]>(
     () =>
-      portraits && portraits.length > 0
+      portraits !== undefined
         ? portraits.slice(0, 3)
-        : [{ src: portrait, alt: portraitAlt }],
+        : portrait
+          ? [{ src: portrait, alt: portraitAlt }]
+          : [],
     [portraits, portrait, portraitAlt],
   )
   const ribbon = projects.slice(0, 12).reverse()
   const tiles = projects.slice(0, 6)
   const [ready, setReady] = React.useState(false)
   const [reduced, setReduced] = React.useState(false)
+  const [portraitOrder, setPortraitOrder] = React.useState([0, 1, 2])
+  const [swipeX, setSwipeX] = React.useState(0)
+  const [isSwiping, setIsSwiping] = React.useState(false)
+
+  React.useEffect(() => {
+    if (reduced || portraitStack.length <= 1 || isSwiping) return
+    const timer = window.setInterval(() => {
+      setSwipeX(-28)
+      window.setTimeout(() => {
+        setPortraitOrder((prev) => [(prev[1] ?? 1), (prev[2] ?? 2), (prev[0] ?? 0)])
+        setSwipeX(28)
+        window.setTimeout(() => setSwipeX(0), 50)
+      }, 350)
+    }, 4500)
+    return () => window.clearInterval(timer)
+  }, [reduced, portraitStack.length, isSwiping])
 
   // Wait for fonts AND pre-decode ribbon/portrait imagery so the 3D helix glides at full FPS.
   React.useEffect(() => {
@@ -216,8 +273,9 @@ export default function HelixRibbonHero({
 
     const uniqueSrcs = Array.from(
       new Set([
-        portrait,
+        ...(portrait ? [portrait] : []),
         ...portraitStack.map((p) => p.src),
+        ...pinnedImages.map((p) => p.src),
         ...projects.slice(0, 12).map((p) => p.src),
       ]),
     )
@@ -251,7 +309,7 @@ export default function HelixRibbonHero({
       live = false
       window.clearTimeout(t)
     }
-  }, [portrait, projects])
+  }, [portrait, portraitStack, pinnedImages, projects])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -265,7 +323,7 @@ export default function HelixRibbonHero({
     const countEl = countRef.current
     const foot = footRef.current
     const grid = gridRef.current
-    if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return
+    if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !countEl || !foot || !grid) return
 
     const slices = Array.from(screw.children) as HTMLDivElement[]
     const cards = Array.from(grid.children) as HTMLDivElement[]
@@ -359,14 +417,15 @@ export default function HelixRibbonHero({
       const base = 0.88
       const lead1 = l1.querySelector("[data-lead]") as HTMLElement | null
       const o2 = lead1 ? lead1.offsetWidth / 100 : 0.5
-      const pw = cap * 1.15
-      const gap = 0.1
+      const hasPortraits = portraitStack.length > 0 && !!port
+      const pw = hasPortraits ? cap * 1.15 : 0
+      const gap = hasPortraits ? 0.1 : 0
       const lg = cap * 0.1
-      const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100)
+      const bw = Math.max(w1 / 100 + (hasPortraits ? gap + pw : 0), o2 + w2 / 100)
       const bh = cap * 2 + lg
       const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((mobile ? 0.36 : 0.47) * H) / bh)
       const capH = cap * f
-      const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015)
+      const left = -(bw * f) / 2 + (mobile ? 0 : hasPortraits ? W * 0.015 : 0)
       const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
       const place = (el: HTMLElement, x: number, capTop: number, scale = 1) => {
         el.style.fontSize = px((f * scale) / s)
@@ -377,10 +436,12 @@ export default function HelixRibbonHero({
       place(l2, left + o2 * f, topY + capH + lg * f, l2Scale)
       L.l1x = left
       L.l2x = left + o2 * f
-      port.style.width = px((pw * f) / s)
-      port.style.height = px((capH * 1.08) / s)
-      port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
-      port.dataset.y = String((topY - capH * 0.04) / s)
+      if (port) {
+        port.style.width = px((pw * f) / s)
+        port.style.height = px((capH * 1.08) / s)
+        port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
+        port.dataset.y = String((topY - capH * 0.04) / s)
+      }
 
       const ch = countEl.offsetHeight
       const baseline2 = topY + capH * 2 + lg * f
@@ -439,39 +500,70 @@ export default function HelixRibbonHero({
         el.style.opacity = calm ? String(out) : hd.gone ? "0" : "1"
       }
       setHead(l1, calm ? 0 : hd.l1 * shift)
-      setHead(port, calm ? 0 : hd.l1 * shift)
+      if (port) setHead(port, calm ? 0 : hd.l1 * shift)
       setHead(l2, calm ? 0 : hd.l2 * shift)
-      port.style.pointerEvents = hd.gone ? "none" : "auto"
+      if (port) {
+        port.style.pointerEvents = hd.gone ? "none" : "auto"
 
-      // Scatter & 3D parallax depth on the 3 hero portrait cards as the headline splits
-      const portCards = Array.from(port.children) as HTMLElement[]
-      const scatter = calm ? 0 : hd.l1
-      const cardPose = [
-        { dx: -scatter * 48, dy: -scatter * 24, dz: -34 - scatter * 30, rx: 9, ry: -17 - scatter * 14, rz: -11 - scatter * 9 },
-        { dx: scatter * 12, dy: scatter * 10, dz: 28 + scatter * 22, rx: -4, ry: 7 + scatter * 10, rz: 4 + scatter * 7 },
-        { dx: scatter * 56, dy: scatter * 26, dz: -8 + scatter * 14, rx: 7, ry: 16 + scatter * 14, rz: 13 + scatter * 11 },
-      ]
-      portCards.forEach((card, idx) => {
-        const pose = cardPose[idx % cardPose.length]
-        card.style.transform =
-          "translate3d(" +
-          pose.dx.toFixed(1) +
-          "px," +
-          pose.dy.toFixed(1) +
-          "px," +
-          pose.dz.toFixed(1) +
-          "px) rotateX(" +
-          pose.rx.toFixed(1) +
-          "deg) rotateY(" +
-          pose.ry.toFixed(1) +
-          "deg) rotateZ(" +
-          pose.rz.toFixed(1) +
-          "deg)"
-      })
+        // Scatter & 3D parallax depth on the 3 hero portrait cards as the headline splits
+        const portCards = Array.from(port.children) as HTMLElement[]
+        const scatter = calm ? 0 : hd.l1
+        const cardPose = [
+          { dx: -scatter * 48, dy: -scatter * 24, dz: -34 - scatter * 30, rx: 9, ry: -17 - scatter * 14, rz: -11 - scatter * 9 },
+          { dx: scatter * 12, dy: scatter * 10, dz: 28 + scatter * 22, rx: -4, ry: 7 + scatter * 10, rz: 4 + scatter * 7 },
+          { dx: scatter * 56, dy: scatter * 26, dz: -8 + scatter * 14, rx: 7, ry: 16 + scatter * 14, rz: 13 + scatter * 11 },
+        ]
+        portCards.forEach((card, idx) => {
+          const pose = cardPose[idx % cardPose.length]
+          card.style.transform =
+            "translate3d(" +
+            pose.dx.toFixed(1) +
+            "px," +
+            pose.dy.toFixed(1) +
+            "px," +
+            pose.dz.toFixed(1) +
+            "px) rotateX(" +
+            pose.rx.toFixed(1) +
+            "deg) rotateY(" +
+            pose.ry.toFixed(1) +
+            "deg) rotateZ(" +
+            pose.rz.toFixed(1) +
+            "deg)"
+        })
+      }
 
       const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1])
       foot.style.opacity = String(1 - bioT)
       foot.style.transform = "translate3d(0," + px(bioT * 40) + ",0)"
+
+      const pins = pinsRef.current ? (Array.from(pinsRef.current.children) as HTMLElement[]) : []
+      if (pins.length > 0) {
+        const pinOut = easeInOut(seg(p, 0, 0.24))
+        const pinAlpha = calm ? 1 - seg(p, PHASE.calmOut[0], PHASE.calmOut[1]) : 1 - pinOut
+        const drift = [
+          [-34, -22],
+          [-24, -28],
+          [-40, 12],
+          [-28, 26],
+          [0, -34],
+          [16, -32],
+          [28, -24],
+          [38, -18],
+          [-10, 34],
+          [14, 32],
+          [42, 10],
+          [28, 30],
+        ]
+        const pinsClickable = pinAlpha > 0.75
+        pins.forEach((pinEl, idx) => {
+          const [dx, dy] = drift[idx % drift.length]
+          const tx = calm ? 0 : pinOut * dx
+          const ty = calm ? 0 : pinOut * dy
+          pinEl.style.opacity = String(pinAlpha)
+          pinEl.style.transform = "translate3d(" + px(tx) + "," + px(ty) + ",0)"
+          pinEl.style.pointerEvents = pinsClickable && onPinClick ? "auto" : "none"
+        })
+      }
 
       const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08)
       countEl.style.opacity = String(1 - cT)
@@ -635,6 +727,30 @@ export default function HelixRibbonHero({
     window.addEventListener("keydown", onUser)
     window.addEventListener("scroll", onScroll, { passive: true })
 
+    let lastScrollY = window.scrollY
+    let ticking = false
+    const navEl = stage.querySelector(".hrh-nav") as HTMLElement | null
+    const handleNavScroll = () => {
+      if (!navEl) return
+      const currentY = window.scrollY
+      if (currentY <= 80) {
+        navEl.removeAttribute("data-hidden")
+      } else if (currentY > lastScrollY + 6) {
+        navEl.setAttribute("data-hidden", "true")
+      } else if (currentY < lastScrollY - 6) {
+        navEl.removeAttribute("data-hidden")
+      }
+      lastScrollY = currentY
+      ticking = false
+    }
+    const onWindowScroll = () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(handleNavScroll)
+      }
+    }
+    window.addEventListener("scroll", onWindowScroll, { passive: true })
+
     const ro = new ResizeObserver(() => layout())
     ro.observe(stage)
     layout()
@@ -651,8 +767,9 @@ export default function HelixRibbonHero({
       window.removeEventListener("touchstart", onUser)
       window.removeEventListener("keydown", onUser)
       window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", onWindowScroll)
     }
-  }, [ready, reduced, autoPlay, greeting, name, ribbon, tiles])
+  }, [ready, reduced, autoPlay, greeting, name, ribbon, tiles, portraitStack.length, onPinClick])
 
   const letters = (text: string, delay0: number) =>
     Array.from(text).map((c, i) => (
@@ -676,6 +793,65 @@ export default function HelixRibbonHero({
     >
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
+        {pinnedImages.length > 0 ? (
+          <div ref={pinsRef} className="hrh-pins" aria-hidden={!onPinClick}>
+            {pinnedImages.slice(0, 12).map((item, idx) => {
+              const rotations = [-7.5, 5.8, 6.8, -5.4, -4.2, 6.2, -6.5, 8.2, 4.4, -5.2, -6.8, 5.6]
+              const rot = rotations[idx % rotations.length]
+              const cardContent = (
+                <div
+                  className="hrh-pin-in"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    animationDelay: `${0.32 + idx * 0.055}s`,
+                  }}
+                >
+                  <div
+                    className="hrh-pin-card"
+                    style={{ transform: `rotate(${rot}deg)` }}
+                  >
+                    <span className="hrh-pin-tape" />
+                    <div
+                      className="hrh-pin-frame"
+                      style={{
+                        aspectRatio: item.aspectRatio || "4 / 5",
+                        backgroundColor: item.surfaceBg || "#241d18",
+                      }}
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.alt || ""}
+                        referrerPolicy="no-referrer"
+                        style={{
+                          objectFit: item.fit || "cover",
+                          objectPosition: item.fit === "contain" ? "50% 50%" : "50% 24%",
+                        }}
+                        draggable={false}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )
+              return (
+                <div key={(item.id || item.src) + idx} className={`hrh-pin hrh-pin-${idx}`}>
+                  {onPinClick ? (
+                    <button
+                      type="button"
+                      className="hrh-pin-btn"
+                      onClick={(e) => onPinClick(item, e.currentTarget.getBoundingClientRect())}
+                      aria-label={item.alt ? `Inspect ${item.alt}` : "Inspect agency card"}
+                    >
+                      {cardContent}
+                    </button>
+                  ) : (
+                    cardContent
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        ) : null}
         <div ref={viewRef} className="hrh-view">
           <div className="hrh-scene">
             <h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
@@ -684,47 +860,100 @@ export default function HelixRibbonHero({
               </span>
               {letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.042)}
             </h1>
-            <div ref={portRef} className="hrh-port">
-              {portraitStack.map((item, idx) => {
-                const layouts = [
-                  { left: "-4%", top: "-8%", width: "62%", height: "78%", zIndex: 1 },
-                  { left: "22%", top: "4%", width: "64%", height: "82%", zIndex: 3 },
-                  { left: "48%", top: "24%", width: "58%", height: "74%", zIndex: 2 },
-                ]
-                const pos = layouts[idx % layouts.length]
-                return (
-                  <button
-                    key={item.id || item.src + idx}
-                    type="button"
-                    className="hrh-port-card"
-                    onClick={(e) => onPortraitClick?.(item, e.currentTarget.getBoundingClientRect())}
-                    aria-label={item.alt}
-                    style={{
-                      left: pos.left,
-                      top: pos.top,
-                      width: pos.width,
-                      height: pos.height,
-                      zIndex: pos.zIndex,
-                    }}
-                  >
-                    <span
-                      className="hrh-port-inner"
-                      style={{ animationDelay: `${0.24 + idx * 0.11}s` }}
+            {portraitStack.length > 0 ? (
+              <div
+                ref={portRef}
+                className="hrh-port"
+                style={{
+                  touchAction: "pan-y",
+                  transform: `translate3d(${swipeX}px, 0, 0)`,
+                  transition: swipeX === 0 ? "transform 0.55s cubic-bezier(0.16,1,0.3,1)" : "transform 0.25s cubic-bezier(0.16,1,0.3,1)",
+                }}
+                onPointerDown={(e) => {
+                  setIsSwiping(true)
+                  ;(e.currentTarget as any)._startX = e.clientX
+                  ;(e.currentTarget as any)._startTime = Date.now()
+                }}
+                onPointerMove={(e) => {
+                  const startX = (e.currentTarget as any)._startX
+                  if (startX === undefined) return
+                  const dx = e.clientX - startX
+                  setSwipeX(Math.max(-45, Math.min(45, dx * 0.35)))
+                }}
+                onPointerUp={(e) => {
+                  const startX = (e.currentTarget as any)._startX
+                  const startTime = (e.currentTarget as any)._startTime
+                  if (startX === undefined) {
+                    setIsSwiping(false)
+                    return
+                  }
+                  const dx = e.clientX - startX
+                  const dt = Date.now() - (startTime || 0)
+                  if (Math.abs(dx) > 35 || (Math.abs(dx) > 12 && dt < 320)) {
+                    setPortraitOrder((prev) =>
+                      dx > 0 ? [(prev[2] ?? 2), (prev[0] ?? 0), (prev[1] ?? 1)] : [(prev[1] ?? 1), (prev[2] ?? 2), (prev[0] ?? 0)],
+                    )
+                  }
+                  setSwipeX(0)
+                  ;(e.currentTarget as any)._startX = undefined
+                  window.setTimeout(() => setIsSwiping(false), 600)
+                }}
+                onPointerCancel={(e) => {
+                  setSwipeX(0)
+                  ;(e.currentTarget as any)._startX = undefined
+                  setIsSwiping(false)
+                }}
+              >
+                {portraitStack.map((_, slotIdx) => {
+                  const itemIdx = portraitOrder[slotIdx % portraitOrder.length] ?? slotIdx
+                  const item = portraitStack[itemIdx] ?? portraitStack[0]
+                  const layouts = [
+                    { left: "-4%", top: "-8%", width: "62%", height: "78%", zIndex: 1 },
+                    { left: "22%", top: "4%", width: "64%", height: "82%", zIndex: 3 },
+                    { left: "48%", top: "24%", width: "58%", height: "74%", zIndex: 2 },
+                  ]
+                  const pos = layouts[slotIdx % layouts.length]
+                  return (
+                    <button
+                      key={slotIdx}
+                      type="button"
+                      className="hrh-port-card"
+                      onClick={(e) => {
+                        if (Math.abs(swipeX) > 4) return
+                        onPortraitClick?.(item, e.currentTarget.getBoundingClientRect())
+                      }}
+                      aria-label={item.alt}
+                      style={{
+                        left: pos.left,
+                        top: pos.top,
+                        width: pos.width,
+                        height: pos.height,
+                        zIndex: pos.zIndex,
+                        transition: "transform 0.55s cubic-bezier(0.16,1,0.3,1)",
+                      }}
                     >
-                      <img
-                        src={item.src}
-                        alt={item.alt}
-                        referrerPolicy="no-referrer"
-                        width={480}
-                        height={600}
-                        style={{ maxWidth: "none" }}
-                        draggable={false}
-                      />
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+                      <span
+                        className="hrh-port-inner"
+                        style={{
+                          animationDelay: `${0.24 + slotIdx * 0.11}s`,
+                          transition: "all 0.55s cubic-bezier(0.16,1,0.3,1)",
+                        }}
+                      >
+                        <img
+                          src={item.src}
+                          alt={item.alt}
+                          referrerPolicy="no-referrer"
+                          width={480}
+                          height={600}
+                          style={{ maxWidth: "none", transition: "opacity 0.4s ease, transform 0.5s ease" }}
+                          draggable={false}
+                        />
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
             <div ref={l2Ref} className="hrh-line hrh-line-cursive" aria-hidden="true">
               <span className="hrh-ch" style={{ animationDelay: "0.28s" }}>
                 {name}
@@ -802,7 +1031,13 @@ export default function HelixRibbonHero({
         </div>
 
         <nav className="hrh-nav hrh-fade" aria-label="Main">
-          <a href="#" className="hrh-brand" aria-label={brand}>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="hrh-brand"
+            aria-label={brand + " - Scroll to top"}
+            style={{ background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
+          >
             {brandLogo ? (
               <img
                 src={brandLogo}
@@ -813,7 +1048,7 @@ export default function HelixRibbonHero({
             ) : (
               <span>{brand}</span>
             )}
-          </a>
+          </button>
           <div className="hrh-links">
             {links.map((l) => (
               <a key={l.label} href={l.href}>

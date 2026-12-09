@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { FolderOpen, X } from "lucide-react"
 
 /* Frosted Folder Lookbook: white milky-transparent tabbed acrylic folders resting on a dark dotted
    surface. It tilts smoothly toward the pointer while a specular sheen sweeps across the frosted
@@ -30,8 +29,6 @@ export type FrostedFolderLookbookProps = {
   logoAlt?: string
   /** The sheets inside; the first four are used. */
   sheets?: FolderSheet[]
-  openLabel?: string
-  closeLabel?: string
   /** Sheet paper mat colour. */
   paper?: string
   /** Stage / table colour (defaults transparent so section backdrop shows through). */
@@ -311,8 +308,6 @@ export function FrostedFolderLookbook({
   logoSrc = "",
   logoAlt = "Model Grid",
   sheets = [],
-  openLabel = "Open folder",
-  closeLabel = "Close folder",
   paper = "#fffdf9",
   background = "transparent",
   defaultOpen = false,
@@ -823,20 +818,6 @@ export function FrostedFolderLookbook({
         </div>
       </div>
 
-      <button
-        type="button"
-        className="ffl-hint"
-        style={{ bottom: L ? L.vp : 16, height: HINT_H }}
-        aria-expanded={open}
-        onClick={() => toggle()}
-      >
-        {open ? (
-          <X className="h-3.5 w-3.5 shrink-0 text-current" aria-hidden="true" />
-        ) : (
-          <FolderOpen className="h-3.5 w-3.5 shrink-0 text-current" aria-hidden="true" />
-        )}
-        <span>{open ? closeLabel : openLabel}</span>
-      </button>
     </div>
   )
 }

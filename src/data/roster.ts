@@ -295,6 +295,29 @@ export const FEED_GALLERY_ENTRIES: TalentEntry[] = [
   ALL_ENTRIES[11], // p12
 ]
 
+// Original @modelgridlk assets arranged for pinned moodboard placement around the hero gaps
+export const HERO_PINNED_IMAGES = [
+  ALL_ENTRIES[0],  // p6 - Anjana H.
+  ALL_ENTRIES[3],  // p4 - Show the story
+  ALL_ENTRIES[1],  // p3 - On set
+  ALL_ENTRIES[4],  // p2 - Who we are
+  ALL_ENTRIES[2],  // p11 - Campaign
+  ALL_ENTRIES[5],  // p8 - Join the grid
+  ALL_ENTRIES[7],  // p5 - Why hire
+  ALL_ENTRIES[10], // p10 - Attention
+  ALL_ENTRIES[6],  // p1 - Why join
+  ALL_ENTRIES[8],  // p7 - What brands look for
+  ALL_ENTRIES[11], // p12 - Belief
+  ALL_ENTRIES[9],  // p9 - Commercial network
+].map((entry) => ({
+  id: entry.id,
+  src: entry.src,
+  alt: entry.talentName,
+  aspectRatio: entry.aspect === 1 ? "1 / 1" : "4 / 5",
+  surfaceBg: entry.surfaceBg,
+  fit: entry.isGraphicCard ? ("contain" as const) : ("cover" as const),
+}))
+
 // Exact 12-item ribbon from the original repository (first 6 fill the closing grid)
 export const HELIX_RIBBON_PROJECTS = ALL_ENTRIES.map((item) => ({
   id: item.id,
