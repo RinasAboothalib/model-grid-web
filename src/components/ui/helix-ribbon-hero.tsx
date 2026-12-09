@@ -186,7 +186,7 @@ const CSS = [
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
   "@keyframes hrh-pin-in{from{opacity:0;transform:translate3d(0,18px,0) scale(.9)}to{opacity:1;transform:none}}",
   "@media (max-width:767px){.hrh-links{display:none}}",
-  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0{left:3%;top:13%}.hrh-pin-5{right:3%;top:13%}.hrh-pin-2{left:3%;top:40%}.hrh-pin-7{right:3%;top:40%}}",
+  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0{left:6%;top:14%}.hrh-pin-5{right:6%;top:14%}.hrh-pin-2{left:6%;top:auto;bottom:24%}.hrh-pin-7{right:6%;top:auto;bottom:24%}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade,.hrh-root[data-ready=true] .hrh-pin-in{animation:none}}",
 ].join("\n")
 
@@ -424,7 +424,7 @@ export default function HelixRibbonHero({
       const lg = cap * 0.1
       const bw = Math.max(w1 / 100 + (hasPortraits ? gap + pw : 0), o2 + w2 / 100)
       const bh = cap * 2 + lg
-      const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((mobile ? 0.36 : 0.47) * H) / bh)
+      const f = Math.min(((mobile ? 0.9 : 0.8) * W) / bw, ((mobile ? 0.5 : 0.47) * H) / bh)
       const capH = cap * f
       const left = -(bw * f) / 2 + (mobile ? 0 : hasPortraits ? W * 0.015 : 0)
       const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
