@@ -263,7 +263,7 @@ const NOISE =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")"
 
 const CSS =
-  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#f7f2ea;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
+  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#f7f2ea;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate;transition:height .45s cubic-bezier(.2,.8,.2,1);scroll-margin-top:76px}" +
   ".ffl-root img{max-width:none}" +
   ".ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(54% 48% at 50% 46%,rgba(255,255,255,.07),transparent 74%)}" +
   ".ffl-rig{position:absolute;inset:0;perspective:1900px}" +
@@ -499,6 +499,10 @@ export function FrostedFolderLookbook({
       if (to) s.hover = 0
       setOpen(to)
       kick()
+      const root = rootRef.current
+      if (root && s.L && s.L.compact) {
+        window.setTimeout(() => root.scrollIntoView({ behavior: "smooth", block: "start" }), 120)
+      }
     },
     [kick],
   )
@@ -818,6 +822,17 @@ export function FrostedFolderLookbook({
         </div>
       </div>
 
+      <button
+        type="button"
+        className="ffl-hint"
+        style={{ bottom: L ? L.vp : 16 }}
+        onClick={(e) => {
+          e.stopPropagation()
+          toggle()
+        }}
+      >
+        {open ? "Close lookbook" : "Open lookbook"}
+      </button>
     </div>
   )
 }
