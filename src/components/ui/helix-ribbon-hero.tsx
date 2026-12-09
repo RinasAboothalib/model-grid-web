@@ -130,18 +130,19 @@ const CSS = [
   ".hrh-pin-tape{position:absolute;left:50%;top:-5px;width:36%;height:10px;background:rgba(247,242,234,0.46);border:1px solid rgba(255,255,255,0.3);transform:translateX(-50%) rotate(-3deg);backdrop-filter:blur(2px)}",
   ".hrh-pin-frame{width:100%;height:100%;overflow:hidden;border-radius:2px;background:#241d18}",
   ".hrh-pin-frame img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}",
-  ".hrh-pin-0{left:2.5%;top:13.5%;width:clamp(74px,7.8vw,118px)}",
-  ".hrh-pin-1{left:15%;top:11%;width:clamp(68px,7vw,108px)}",
-  ".hrh-pin-2{left:2.5%;top:43%;width:clamp(80px,8.4vw,128px)}",
-  ".hrh-pin-3{left:14.5%;top:56%;width:clamp(72px,7.4vw,112px)}",
-  ".hrh-pin-4{left:38%;top:10.5%;width:clamp(72px,7.4vw,112px)}",
-  ".hrh-pin-5{left:56%;top:11%;width:clamp(74px,7.6vw,116px)}",
-  ".hrh-pin-6{right:15.5%;top:12.5%;width:clamp(70px,7.2vw,110px)}",
-  ".hrh-pin-7{right:2.5%;top:14.5%;width:clamp(82px,8.6vw,130px)}",
-  ".hrh-pin-8{left:41.5%;bottom:6.5%;width:clamp(76px,7.8vw,120px)}",
-  ".hrh-pin-9{left:58.5%;bottom:8%;width:clamp(74px,7.6vw,116px)}",
-  ".hrh-pin-10{right:2.8%;top:44.5%;width:clamp(82px,8.6vw,130px)}",
-  ".hrh-pin-11{right:4.5%;bottom:7.5%;width:clamp(80px,8.4vw,126px)}",
+  ".hrh-pin-0{left:2%;top:12%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-1{left:17%;top:13%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-2{left:5%;top:55%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-3{left:17%;top:72%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-4{right:18%;top:11%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-5{right:3%;top:24%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-6{right:15%;top:58%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin-7{right:2.5%;top:66%;width:clamp(74px,7.6vw,114px)}",
+  ".hrh-pin{pointer-events:none}",
+  ".hrh-pin-card{animation:hrh-float 6s ease-in-out infinite;animation-delay:calc(var(--i,0) * -0.9s)}",
+  ".hrh-pin-btn:hover .hrh-pin-card{transform:none !important;box-shadow:0 16px 34px rgba(23,18,15,0.32),0 4px 10px rgba(23,18,15,0.18)}",
+  ".hrh-view{transition:transform .25s ease-out;transform:perspective(1200px) rotateY(calc(var(--mx,0) * 6deg)) rotateX(calc(var(--my,0) * -4deg))}",
+  "@keyframes hrh-float{0%,100%{translate:0 0}50%{translate:0 -10px}}",
   ".hrh-root:not([data-ready=true]) .hrh-pins{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-pin-in{animation:hrh-pin-in .85s cubic-bezier(.16,1,.3,1) both}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
@@ -185,7 +186,7 @@ const CSS = [
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
   "@keyframes hrh-pin-in{from{opacity:0;transform:translate3d(0,18px,0) scale(.9)}to{opacity:1;transform:none}}",
   "@media (max-width:767px){.hrh-links{display:none}}",
-  "@media (max-width:639px){.hrh-pin-0{left:3%;top:12.5%;width:clamp(54px,14.5vw,74px)}.hrh-pin-4{left:37%;top:11.5%;width:clamp(52px,14vw,72px)}.hrh-pin-7{right:3%;top:13%;width:clamp(54px,14.5vw,74px)}.hrh-pin-2{left:2.5%;top:37%;width:clamp(56px,15vw,76px)}.hrh-pin-10{right:2.5%;top:39%;width:clamp(56px,15vw,76px)}.hrh-pin-6{left:4%;top:auto;bottom:25%;width:clamp(54px,14.5vw,74px)}.hrh-pin-8{left:40%;bottom:21%;width:clamp(54px,14.5vw,74px)}.hrh-pin-11{right:3.5%;bottom:23%;width:clamp(56px,15vw,76px)}.hrh-pin-1,.hrh-pin-3,.hrh-pin-5,.hrh-pin-9{display:none}}",
+  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0{left:3%;top:13%}.hrh-pin-5{right:3%;top:13%}.hrh-pin-2{left:3%;top:40%}.hrh-pin-7{right:3%;top:40%}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade,.hrh-root[data-ready=true] .hrh-pin-in{animation:none}}",
 ].join("\n")
 
@@ -783,6 +784,13 @@ export default function HelixRibbonHero({
   return (
     <section
       ref={rootRef}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        const x = ((e.clientX - r.left) / r.width - 0.5) * 2
+        const y = ((e.clientY - r.top) / r.height - 0.5) * 2
+        e.currentTarget.style.setProperty("--mx", x.toFixed(3))
+        e.currentTarget.style.setProperty("--my", y.toFixed(3))
+      }}
       className={"hrh-root" + (className ? " " + className : "")}
       style={{
         height: "calc(" + height + " * " + (screens + 1) + ")",
@@ -794,9 +802,9 @@ export default function HelixRibbonHero({
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
         {pinnedImages.length > 0 ? (
-          <div ref={pinsRef} className="hrh-pins" aria-hidden={!onPinClick}>
-            {pinnedImages.slice(0, 12).map((item, idx) => {
-              const rotations = [-7.5, 5.8, 6.8, -5.4, -4.2, 6.2, -6.5, 8.2, 4.4, -5.2, -6.8, 5.6]
+          <div ref={pinsRef} className="hrh-pins" aria-hidden="true">
+            {pinnedImages.slice(0, 8).map((item, idx) => {
+              const rotations = [-7.5, 5.8, 6.8, -5.4, -4.2, 6.2, -6.5, 8.2]
               const rot = rotations[idx % rotations.length]
               const cardContent = (
                 <div
@@ -834,7 +842,7 @@ export default function HelixRibbonHero({
                 </div>
               )
               return (
-                <div key={(item.id || item.src) + idx} className={`hrh-pin hrh-pin-${idx}`}>
+                <div key={(item.id || item.src) + idx} className={`hrh-pin hrh-pin-${idx}`} style={{ ["--i" as string]: idx }}>
                   {onPinClick ? (
                     <button
                       type="button"

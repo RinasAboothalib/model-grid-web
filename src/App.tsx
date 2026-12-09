@@ -155,9 +155,6 @@ export default function App() {
           onTileClick={(project, _idx, rect) => {
             if (project.id) openLightbox(project.id, rect)
           }}
-          onPinClick={(item, rect) => {
-            if (item.id) openLightbox(item.id, rect)
-          }}
         />
 
         <Sections
