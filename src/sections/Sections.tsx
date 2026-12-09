@@ -391,7 +391,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               const isOpen = openBookId === dossier.id
               const hasOpen = openBookId !== null
               const spanClass = isOpen
-                ? "md:col-span-6 order-first"
+                ? "md:col-span-6 md:order-first"
                 : hasOpen
                   ? "md:col-span-3"
                   : "md:col-span-2"
