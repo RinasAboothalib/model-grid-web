@@ -9,7 +9,7 @@ import {
   HERO_PORTRAIT,
   type TalentEntry,
 } from "@/data/roster"
-import { SmoothScrollProvider } from "@/lib/motion"
+import { SmoothScrollProvider, useScrollColorFlow, type FlowStop } from "@/lib/motion"
 import Sections from "@/sections/Sections"
 
 const HERO_PORTRAITS: HeroPortraitItem[] = [
@@ -18,7 +18,91 @@ const HERO_PORTRAITS: HeroPortraitItem[] = [
   { id: ALL_ENTRIES[2].id, src: ALL_ENTRIES[2].src, alt: "Influence That Drives Results" },
 ]
 
+const FLOW_STOPS: FlowStop[] = [
+  {
+    id: "hero",
+    bg: "#C8184F",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.86)",
+    subtle: "rgba(247, 242, 234, 0.68)",
+    accent: "#F7F2EA",
+    border: "rgba(247, 242, 234, 0.30)",
+    dotOpacity: 0,
+  },
+  {
+    id: "roster",
+    bg: "#17120F",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.84)",
+    subtle: "rgba(247, 242, 234, 0.64)",
+    accent: "#E68AA6",
+    border: "rgba(247, 242, 234, 0.22)",
+    dotOpacity: 1,
+  },
+  {
+    id: "story",
+    bg: "#241D18",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.85)",
+    subtle: "rgba(247, 242, 234, 0.68)",
+    accent: "#E68AA6",
+    border: "rgba(247, 242, 234, 0.16)",
+    dotOpacity: 0,
+  },
+  {
+    id: "comp",
+    bg: "#EFE6D8",
+    fg: "#17120F",
+    muted: "rgba(36, 29, 24, 0.84)",
+    subtle: "rgba(36, 29, 24, 0.62)",
+    accent: "#C8184F",
+    border: "rgba(23, 18, 15, 0.16)",
+    dotOpacity: 0,
+  },
+  {
+    id: "hire",
+    bg: "#F7F2EA",
+    fg: "#17120F",
+    muted: "rgba(36, 29, 24, 0.84)",
+    subtle: "rgba(36, 29, 24, 0.62)",
+    accent: "#C8184F",
+    border: "rgba(23, 18, 15, 0.22)",
+    dotOpacity: 0,
+  },
+  {
+    id: "join",
+    bg: "#241D18",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.85)",
+    subtle: "rgba(247, 242, 234, 0.68)",
+    accent: "#E68AA6",
+    border: "rgba(247, 242, 234, 0.26)",
+    dotOpacity: 0,
+  },
+  {
+    id: "contact",
+    bg: "#C8184F",
+    fg: "#FFFDF9",
+    muted: "rgba(255, 253, 249, 0.90)",
+    subtle: "rgba(255, 253, 249, 0.78)",
+    accent: "#FFFDF9",
+    border: "rgba(255, 253, 249, 0.50)",
+    dotOpacity: 0,
+  },
+  {
+    id: "footer",
+    bg: "#17120F",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.82)",
+    subtle: "rgba(247, 242, 234, 0.65)",
+    accent: "#E68AA6",
+    border: "rgba(247, 242, 234, 0.20)",
+    dotOpacity: 0,
+  },
+]
+
 export default function App() {
+  const mainRef = React.useRef<HTMLElement | null>(null)
   const [lightboxState, setLightboxState] = React.useState<{
     id: string | null
     rect?: DOMRect
@@ -26,6 +110,8 @@ export default function App() {
   const [inquiryOpen, setInquiryOpen] = React.useState(false)
   const [inquiryMode, setInquiryMode] = React.useState<InquiryMode>("brand")
   const [preselectedTalent, setPreselectedTalent] = React.useState<TalentEntry | null>(null)
+
+  useScrollColorFlow(mainRef, FLOW_STOPS)
 
   const openLightbox = React.useCallback((id: string, rect?: DOMRect) => {
     setLightboxState({ id, rect })
@@ -40,7 +126,14 @@ export default function App() {
 
   return (
     <SmoothScrollProvider>
-      <main style={{ width: "100%" }}>
+      <main
+        ref={mainRef}
+        style={{
+          width: "100%",
+          backgroundColor: "var(--flow-bg, #C8184F)",
+          color: "var(--flow-fg, #F7F2EA)",
+        }}
+      >
         <HelixRibbonHero
           greeting="Model"
           name="Grid"
@@ -60,9 +153,7 @@ export default function App() {
             label: "Book talent",
             onClick: () => openInquiry("brand"),
           }}
-          count="( 20+ faces )"
           bio="Model Grid is a commercial model agency in Colombo — a curated network of faces for the campaigns, catalogues, launches and reels that keep local brands moving."
-          scrollHint="Scroll down"
           background="#C8184F"
           foreground="#F7F2EA"
           onTileClick={(project, _idx, rect) => {

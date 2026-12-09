@@ -20,6 +20,7 @@ pnpm-debug.log*
 # AI Studio / local workspace artifacts
 .aistudio/
 public/assets/aistudio/
+bun.lock
 .env
 .env.*
 !.env.example

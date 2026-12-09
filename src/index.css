@@ -11,6 +11,13 @@
   --deep: #a1123f;
   --blush: #e68aa6;
   --paper: #fffdf9;
+  --flow-bg: #c8184f;
+  --flow-fg: #f7f2ea;
+  --flow-muted: rgba(247, 242, 234, 0.86);
+  --flow-subtle: rgba(247, 242, 234, 0.68);
+  --flow-accent: #f7f2ea;
+  --flow-border: rgba(247, 242, 234, 0.28);
+  --flow-dot-opacity: 0;
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.2, 1.3, 0.4, 1);
 }
@@ -38,8 +45,8 @@ html.lenis body {
 
 body {
   margin: 0;
-  background: var(--cream);
-  color: var(--ink);
+  background: var(--flow-bg, #c8184f);
+  color: var(--flow-fg, #f7f2ea);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.6;
@@ -96,8 +103,8 @@ body {
   transform: translate3d(0, 105%, 0);
   opacity: 0;
   transition:
-    transform 0.85s var(--ease-editorial),
-    opacity 0.65s var(--ease-editorial);
+    transform 1.05s var(--ease-editorial),
+    opacity 0.85s var(--ease-editorial);
   will-change: transform, opacity;
 }
 
@@ -111,8 +118,8 @@ body {
   transform: translate3d(0, 22px, 0);
   opacity: 0;
   transition:
-    transform 0.75s var(--ease-editorial),
-    opacity 0.65s var(--ease-editorial);
+    transform 0.95s var(--ease-editorial),
+    opacity 0.8s var(--ease-editorial);
   will-change: transform, opacity;
 }
 
@@ -127,9 +134,9 @@ body {
   opacity: 0;
   transform: translate3d(0, 18px, 0) scale(1.03);
   transition:
-    clip-path 0.95s var(--ease-editorial),
-    transform 1.05s var(--ease-editorial),
-    opacity 0.6s var(--ease-editorial);
+    clip-path 1.15s var(--ease-editorial),
+    transform 1.2s var(--ease-editorial),
+    opacity 0.8s var(--ease-editorial);
   will-change: clip-path, transform, opacity;
 }
 
@@ -158,6 +165,17 @@ body {
 
 .mg-marquee-wrap:hover .mg-marquee-track {
   animation-play-state: paused;
+}
+
+.mg-dot-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: var(--flow-dot-opacity, 0);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

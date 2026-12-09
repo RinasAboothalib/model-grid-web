@@ -108,12 +108,13 @@ export function autoProgress(ms: number) {
 const CSS = [
   ".hrh-root{position:relative;width:100%;isolation:isolate}",
   ".hrh-root img{max-width:none;display:block}",
-  ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
+  ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--flow-fg,var(--hrh-fg));background:transparent;--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
   ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:'Playfair Display',Georgia,serif;font-weight:700;line-height:1;letter-spacing:-0.015em;text-transform:uppercase;will-change:transform,opacity}",
+  ".hrh-line-cursive{font-family:'Dancing Script',cursive;font-weight:700;text-transform:none;letter-spacing:0.01em;line-height:0.96;padding-right:0.08em}",
   ".hrh-ch{display:inline-block}",
   ".hrh-port{position:absolute;left:0;top:0;transform-style:preserve-3d;perspective:900px;will-change:transform,opacity}",
   ".hrh-port-card{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity}",
@@ -126,13 +127,13 @@ const CSS = [
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .78s cubic-bezier(.16,1,.3,1) both}",
   ".hrh-root[data-ready=true] .hrh-port-inner{animation:hrh-card3d .85s cubic-bezier(.2,1.3,.4,1) both}",
   ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .75s cubic-bezier(.16,1,.3,1) .5s both}",
-  ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:calc(var(--hrh-g) * .68) var(--hrh-g);background:var(--hrh-bg);font-size:13px;font-weight:600;letter-spacing:.04em;line-height:1}",
+  ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:calc(var(--hrh-g) * .68) var(--hrh-g);background:var(--flow-bg,var(--hrh-bg));font-size:13px;font-weight:600;letter-spacing:.04em;line-height:1}",
   ".hrh-brand{display:inline-flex;align-items:center;flex-shrink:0;color:inherit;text-decoration:none}",
   ".hrh-brand-logo{height:36px;width:auto;object-fit:contain;background:transparent;border:0;border-radius:0;flex-shrink:0;display:block}",
   ".hrh-links{display:flex;align-items:center;gap:24px;white-space:nowrap}",
   ".hrh-links a{position:relative;color:inherit;text-decoration:none;white-space:nowrap;flex-shrink:0;text-transform:uppercase;font-size:12px;letter-spacing:.08em;opacity:.88;transition:opacity .18s ease}",
   ".hrh-links a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}",
-  ".hrh-cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;border:1px solid rgba(247,243,238,0.45);background:transparent;color:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s cubic-bezier(.16,1,.3,1),border-color .2s ease}",
+  ".hrh-cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;border:1px solid var(--flow-border,rgba(247,243,238,0.45));background:transparent;color:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s cubic-bezier(.16,1,.3,1),border-color .2s ease}",
   ".hrh-cta:hover{background:#F7F2EA;color:#C8184F;border-color:#F7F2EA}",
   ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g);will-change:transform,opacity}",
   ".hrh-bio{margin:0;max-width:28em;font-size:clamp(14px,1.25vw,18px);font-weight:500;line-height:1.38;letter-spacing:-0.01em}",
@@ -171,9 +172,9 @@ export default function HelixRibbonHero({
   brandLogo,
   links = [],
   cta = { label: "Book talent" },
-  count = "( 20+ faces )",
+  count = "",
   bio = "",
-  scrollHint = "Scroll down",
+  scrollHint = "",
   background = "#C8184F",
   foreground = "#F7F3EE",
   autoPlay = false,
@@ -239,6 +240,7 @@ export default function HelixRibbonHero({
     const fontLoad = fonts
       ? Promise.all([
           fonts.load("700 100px 'Playfair Display'"),
+          fonts.load("700 100px 'Dancing Script'"),
           fonts.load("600 14px 'Plus Jakarta Sans'"),
         ]).catch(() => undefined)
       : Promise.resolve()
@@ -348,10 +350,11 @@ export default function HelixRibbonHero({
 
       L.zHead = -L.R * 0.45
       const s = L.persp / (L.persp - L.zHead)
+      const l2Scale = 1.18
       l1.style.fontSize = "100px"
       l2.style.fontSize = "100px"
       const w1 = l1.offsetWidth
-      const w2 = l2.offsetWidth
+      const w2 = l2.offsetWidth * l2Scale
       const cap = 0.7
       const base = 0.88
       const lead1 = l1.querySelector("[data-lead]") as HTMLElement | null
@@ -365,13 +368,13 @@ export default function HelixRibbonHero({
       const capH = cap * f
       const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015)
       const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
-      const place = (el: HTMLElement, x: number, capTop: number) => {
-        el.style.fontSize = px(f / s)
+      const place = (el: HTMLElement, x: number, capTop: number, scale = 1) => {
+        el.style.fontSize = px((f * scale) / s)
         el.dataset.x = String(x / s)
-        el.dataset.y = String((capTop - base * f + capH) / s)
+        el.dataset.y = String((capTop - base * f + capH - (scale > 1 ? f * 0.05 : 0)) / s)
       }
-      place(l1, left, topY)
-      place(l2, left + o2 * f, topY + capH + lg * f)
+      place(l1, left, topY, 1)
+      place(l2, left + o2 * f, topY + capH + lg * f, l2Scale)
       L.l1x = left
       L.l2x = left + o2 * f
       port.style.width = px((pw * f) / s)
@@ -505,7 +508,7 @@ export default function HelixRibbonHero({
           const c = k % 2 ? -Math.cos(a) : Math.cos(a)
           if (c < -0.05) continue
           const b = 0.68 + 0.32 * Math.max(0, c)
-          if (force || Math.abs(b - shade[k]) > 0.02) {
+          if (force || Math.abs(b - shade[k]) > 0.04) {
             shade[k] = b
             slices[k].style.filter = "brightness(" + b.toFixed(3) + ")"
           }
@@ -605,9 +608,9 @@ export default function HelixRibbonHero({
 
       if (reduced) cur = goal
       else {
-        const k = 1 - Math.exp(-dt / (auto ? 40 : 95))
+        const k = 1 - Math.exp(-dt / (auto ? 40 : 135))
         cur += (goal - cur) * k
-        if (Math.abs(goal - cur) < 0.00005) cur = goal
+        if (Math.abs(goal - cur) < 0.00004) cur = goal
       }
       draw()
       raf = visible ? requestAnimationFrame(tick) : 0
@@ -722,8 +725,10 @@ export default function HelixRibbonHero({
                 )
               })}
             </div>
-            <div ref={l2Ref} className="hrh-line" aria-hidden="true">
-              {letters(name, 0.28)}
+            <div ref={l2Ref} className="hrh-line hrh-line-cursive" aria-hidden="true">
+              <span className="hrh-ch" style={{ animationDelay: "0.28s" }}>
+                {name}
+              </span>
             </div>
             <div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: "hidden" }}>
               <div ref={screwRef} className="hrh-screw">
@@ -741,10 +746,16 @@ export default function HelixRibbonHero({
           </div>
         </div>
 
-        <div ref={countRef} className="hrh-count">
-          <span className="hrh-fade" style={{ display: "block" }}>
-            {count}
-          </span>
+        <div
+          ref={countRef}
+          className="hrh-count"
+          style={count ? undefined : { visibility: "hidden", pointerEvents: "none" }}
+        >
+          {count ? (
+            <span className="hrh-fade" style={{ display: "block" }}>
+              {count}
+            </span>
+          ) : null}
         </div>
 
         <div ref={gridRef} className="hrh-grid">
@@ -787,7 +798,7 @@ export default function HelixRibbonHero({
 
         <div ref={footRef} className="hrh-foot">
           <p className="hrh-bio hrh-fade">{bio}</p>
-          <span className="hrh-hint hrh-fade">{scrollHint}</span>
+          {scrollHint ? <span className="hrh-hint hrh-fade">{scrollHint}</span> : null}
         </div>
 
         <nav className="hrh-nav hrh-fade" aria-label="Main">

@@ -2,31 +2,24 @@ import * as React from "react"
 import { ArrowUpRight } from "lucide-react"
 import EditorialImage from "@/components/EditorialImage"
 import type { InquiryMode } from "@/components/InquiryDrawer"
+import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
 import {
   ALL_ENTRIES,
   BRAND_LOGO,
+  BRAND_LOGO_DARK,
   FEATURED_COMPCARD_IMAGE,
-  FEED_GALLERY_ENTRIES,
   STORY_IMAGE,
   type TalentEntry,
 } from "@/data/roster"
-import { gsap, useReducedMotion, useReveal } from "@/lib/motion"
+import { gsap, ScrollTrigger, useReducedMotion, useReveal } from "@/lib/motion"
 
 const IG = "https://www.instagram.com/modelgridlk/"
 
-const TILTS = [-3, 2.5, -2.5, 3, -2, 2.5]
-const DROPS = [20, -6, 16, -8, 18, 0]
-
-function Eyebrow({ children, onDark }: { children: React.ReactNode; onDark?: boolean }) {
+function Eyebrow({ children }: { children: React.ReactNode; onDark?: boolean }) {
   const { ref, visible } = useReveal(0.15)
   return (
     <div ref={ref} data-visible={visible ? "true" : "false"} className="reveal-fade">
-      <p
-        className={
-          "mb-4 text-xs font-semibold uppercase tracking-[0.2em] " +
-          (onDark ? "text-blush" : "text-mag")
-        }
-      >
+      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--flow-accent)]">
         {children}
       </p>
     </div>
@@ -160,12 +153,59 @@ interface SectionsProps {
   onOpenInquiry: (mode: InquiryMode, talent?: TalentEntry) => void
 }
 
+const LOOKBOOK_DOSSIERS: Array<{
+  id: string
+  name: string
+  sheets: FolderSheet[]
+}> = [
+  {
+    id: "agency",
+    name: "Agency Brief",
+    sheets: [ALL_ENTRIES[6], ALL_ENTRIES[4], ALL_ENTRIES[7], ALL_ENTRIES[8]].map((entry, i) => ({
+      id: entry.id,
+      image: entry.src,
+      alt: entry.talentName,
+      code: `0${i + 1}`,
+      title: entry.title,
+      detail: `${entry.category} · ${entry.location}`,
+      isGraphicCard: entry.isGraphicCard,
+      surfaceBg: entry.surfaceBg,
+    })),
+  },
+  {
+    id: "talent",
+    name: "Talent & Reels",
+    sheets: [ALL_ENTRIES[0], ALL_ENTRIES[1], ALL_ENTRIES[5], ALL_ENTRIES[9]].map((entry, i) => ({
+      id: entry.id,
+      image: entry.src,
+      alt: entry.talentName,
+      code: `0${i + 1}`,
+      title: entry.title,
+      detail: `${entry.category} · ${entry.location}`,
+      isGraphicCard: entry.isGraphicCard,
+      surfaceBg: entry.surfaceBg,
+    })),
+  },
+  {
+    id: "stories",
+    name: "Brand Stories",
+    sheets: [ALL_ENTRIES[2], ALL_ENTRIES[3], ALL_ENTRIES[10], ALL_ENTRIES[11]].map((entry, i) => ({
+      id: entry.id,
+      image: entry.src,
+      alt: entry.talentName,
+      code: `0${i + 1}`,
+      title: entry.title,
+      detail: `${entry.category} · ${entry.location}`,
+      isGraphicCard: entry.isGraphicCard,
+      surfaceBg: entry.surfaceBg,
+    })),
+  },
+]
+
 export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProps) {
   const reduced = useReducedMotion()
-  const [activeReelIdx, setActiveReelIdx] = React.useState(0)
+  const [openBookId, setOpenBookId] = React.useState<string | null>(null)
 
-  const workSectionRef = React.useRef<HTMLElement | null>(null)
-  const trackRef = React.useRef<HTMLUListElement | null>(null)
   const storySectionRef = React.useRef<HTMLElement | null>(null)
   const compSectionRef = React.useRef<HTMLElement | null>(null)
   const hireSectionRef = React.useRef<HTMLElement | null>(null)
@@ -173,60 +213,11 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
   const ctaSectionRef = React.useRef<HTMLElement | null>(null)
 
   const featuredEntry = ALL_ENTRIES[0]
-  const activeReelEntry = FEED_GALLERY_ENTRIES[activeReelIdx] ?? FEED_GALLERY_ENTRIES[0]
 
-  // 1. Acetle-style Pinned Horizontal Roster Reel with Velocity Skew & Staggered Tilted Drops
   React.useEffect(() => {
-    const section = workSectionRef.current
-    const track = trackRef.current
-    if (!section || !track || reduced) return
-
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia()
-      mm.add("(min-width: 1024px)", () => {
-        const skewTo = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3.out" })
-
-        const tl = gsap.timeline({
-          defaults: { ease: "none", duration: 1 },
-          scrollTrigger: {
-            trigger: section,
-            pin: true,
-            start: "top top",
-            end: () => "+=" + Math.max(520, track.scrollWidth - window.innerWidth + 120),
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const idx = Math.round(self.progress * (FEED_GALLERY_ENTRIES.length - 1))
-              setActiveReelIdx(idx)
-              skewTo(gsap.utils.clamp(-7, 7, -(self.getVelocity() / 350)))
-            },
-            onScrubComplete: () => {
-              skewTo(0)
-            },
-          },
-        })
-
-        tl.to(track, { x: () => -(track.scrollWidth - window.innerWidth + 40) }, 0)
-          .to("[data-reel-top]", { xPercent: -9 }, 0)
-          .to("[data-reel-front]", { xPercent: 4 }, 0)
-
-        gsap.from("[data-reel-card]", {
-          y: 240,
-          rotation: 14,
-          stagger: 0.08,
-          duration: 0.9,
-          ease: "back.out(1.3)",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 62%",
-            once: true,
-          },
-        })
-      })
-    }, workSectionRef)
-
-    return () => ctx.revert()
-  }, [reduced])
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 80)
+    return () => window.clearTimeout(id)
+  }, [openBookId])
 
   // 2. Acetle-style Tilted Card Drops + Scrubbed Shot Parallax for #hire and #join
   React.useEffect(() => {
@@ -260,7 +251,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 trigger: parent,
                 start: "top bottom",
                 end: "center center",
-                scrub: 0.5,
+                scrub: 1.15,
               },
             })
           }
@@ -326,7 +317,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               trigger: ctaSectionRef.current,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.6,
+              scrub: 1.25,
             },
           })
           .fromTo("[data-cta-left]", { xPercent: 8 }, { xPercent: -8 }, 0)
@@ -340,15 +331,17 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
 
   return (
     <>
-      {/* Editorial marquee band */}
-      <div className="mg-marquee-wrap overflow-hidden border-y border-cream/10 bg-ink py-4 text-cream">
+      {/* Editorial marquee band — borderless flow */}
+      <div className="mg-marquee-wrap overflow-hidden py-5 text-[var(--flow-fg)]">
         <div className="mg-marquee-track items-center gap-8 text-xs font-semibold uppercase tracking-[0.2em]">
           {[0, 1].map((loop) => (
             <div key={loop} className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={loop === 1}>
               {MARQUEE_ITEMS.map((item, idx) => (
                 <React.Fragment key={item + idx}>
-                  <span className={idx % 3 === 2 ? "text-blush" : "text-cream/90"}>{item}</span>
-                  <span aria-hidden="true" className="text-blush/60">
+                  <span className={idx % 3 === 2 ? "text-[var(--flow-accent)]" : "opacity-90"}>
+                    {item}
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--flow-accent)] opacity-60">
                     ·
                   </span>
                 </React.Fragment>
@@ -358,107 +351,82 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         </div>
       </div>
 
-      {/* Pinned Horizontal Feed Reel — Acetle-style velocity skew & tilted card stack */}
+      {/* White-Glass Tabbed Lookbook Folders with Spring Physics */}
       <section
-        ref={workSectionRef}
         id="roster"
+        data-flow-stop="roster"
         aria-labelledby="roster-title"
-        className="relative overflow-clip bg-ink text-cream lg:motion-safe:flex lg:motion-safe:h-svh lg:motion-safe:items-center"
+        className="relative overflow-clip py-20 text-[var(--flow-fg)] md:py-28"
       >
-        <div className="relative mx-auto w-full py-20 lg:h-full lg:py-0">
-          {/* Split-layer monumental serif typography */}
-          <h2
-            id="roster-title"
-            className="px-6 font-serif text-[13vw] font-semibold leading-[0.92] tracking-[-0.03em] lg:px-0"
-          >
-            <span
-              data-reel-top=""
-              className="block text-cream lg:absolute lg:left-[5vw] lg:top-[8vh] lg:text-[clamp(4.5rem,9.5vw,9.5rem)]"
-            >
-              Faces &amp; stories
-            </span>
-            <span
-              data-reel-front=""
-              className="pointer-events-none relative z-20 block text-blush lg:absolute lg:right-[5vw] lg:bottom-[10vh] lg:text-[clamp(4.5rem,9.5vw,9.5rem)]"
-            >
-              for every <em className="italic">brief</em>.
-            </span>
-          </h2>
-
-          {/* Horizontal track */}
-          <ul
-            ref={trackRef}
-            className="no-bar relative z-10 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 lg:absolute lg:left-0 lg:top-[24vh] lg:mt-0 lg:w-max lg:snap-none lg:gap-10 lg:overflow-visible lg:px-[6vw] lg:py-6"
-          >
-            {FEED_GALLERY_ENTRIES.map((entry, idx) => (
-              <li
-                key={entry.id}
-                className="w-[74vw] max-w-[360px] shrink-0 snap-start lg:w-[27vw] lg:max-w-[400px]"
+        <div aria-hidden="true" className="mg-dot-layer" />
+        <div className="relative z-10 mx-auto w-[min(1320px,100%-44px)]">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <Eyebrow>Agency lookbooks</Eyebrow>
+              <h2
+                id="roster-title"
+                className="editorial-display text-[var(--flow-fg)]"
               >
-                <div
-                  data-reel-card=""
-                  style={{
-                    transform: `translateY(${DROPS[idx % DROPS.length]}px) rotate(${TILTS[idx % TILTS.length]}deg)`,
-                  }}
-                >
-                  <button
-                    type="button"
-                    aria-label={`Inspect ${entry.talentName}`}
-                    onClick={(e) =>
-                      onOpenLightbox(entry.id, e.currentTarget.getBoundingClientRect())
-                    }
-                    style={{ backgroundColor: entry.surfaceBg || "#ffffff" }}
-                    className="group block w-full cursor-pointer overflow-hidden rounded-[22px] border border-cream/15 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(.2,1.3,.4,1)] hover:rotate-0 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush"
-                  >
-                    <img
-                      src={entry.src}
-                      alt={entry.talentName}
-                      referrerPolicy="no-referrer"
-                      draggable={false}
-                      className="aspect-[4/5] w-full object-contain"
-                    />
-                  </button>
-                </div>
-
-                {/* Mobile visible caption */}
-                <div className="mt-4 flex items-baseline justify-between gap-2 lg:hidden">
-                  <span className="font-serif text-lg font-semibold text-cream">
-                    {entry.title}
-                  </span>
-                  <span className="text-xs text-cream/65">{entry.category}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Desktop live active-card readout & quick CTA */}
-          <div className="hidden lg:absolute lg:bottom-[5.5vh] lg:left-[5vw] lg:z-30 lg:flex lg:items-end lg:gap-10">
-            <div className="max-w-sm">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blush tabular-nums">
-                {String(activeReelIdx + 1).padStart(2, "0")} /{" "}
-                {String(FEED_GALLERY_ENTRIES.length).padStart(2, "0")} · {activeReelEntry.category}
-              </p>
-              <p className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-cream">
-                {activeReelEntry.talentName}
-              </p>
-              <p className="mt-1 line-clamp-2 text-sm text-cream/75">
-                {activeReelEntry.caption}
-              </p>
+                Faces &amp; stories for every{" "}
+                <em className="italic font-semibold text-[var(--flow-accent)]">brief</em>.
+              </h2>
             </div>
+
             <a
               href={IG}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] items-center rounded-full border border-cream/30 px-5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-cream transition-colors duration-200 hover:border-cream hover:bg-cream hover:text-ink whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[42px] self-start items-center rounded-full border border-[var(--flow-border)] px-5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0 lg:self-end"
             >
               See full feed
             </a>
+          </div>
+
+          <div
+            role="region"
+            aria-label="Agency lookbook folders"
+            className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6 lg:gap-6"
+          >
+            {LOOKBOOK_DOSSIERS.map((dossier) => {
+              const isOpen = openBookId === dossier.id
+              const hasOpen = openBookId !== null
+              const spanClass = isOpen
+                ? "md:col-span-6 order-first"
+                : hasOpen
+                  ? "md:col-span-3"
+                  : "md:col-span-2"
+              return (
+                <div key={dossier.id} className={spanClass}>
+                  <FrostedFolderLookbook
+                    title={dossier.name}
+                    logoSrc={BRAND_LOGO_DARK}
+                    logoAlt="Model Grid"
+                    sheets={dossier.sheets}
+                    open={isOpen}
+                    onOpenChange={(nextOpen) => setOpenBookId(nextOpen ? dossier.id : null)}
+                    openLabel={`Open ${dossier.name}`}
+                    closeLabel={`Close ${dossier.name}`}
+                    paper="#fffdf9"
+                    background="transparent"
+                    height={isOpen ? "clamp(520px, 72svh, 740px)" : "440px"}
+                    onSheetClick={(sheet, _idx, rect) => {
+                      if (sheet.id) onOpenLightbox(sheet.id, rect)
+                    }}
+                  />
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
 
       {/* Story */}
-      <section ref={storySectionRef} id="story" className="bg-char py-24 text-cream md:py-32">
+      <section
+        ref={storySectionRef}
+        id="story"
+        data-flow-stop="story"
+        className="py-24 text-[var(--flow-fg)] md:py-32"
+      >
         <div className="mx-auto grid w-[min(1220px,100%-44px)] items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <button
             type="button"
@@ -478,23 +446,23 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
           </button>
 
           <div className="flex flex-col justify-center">
-            <Eyebrow onDark>Why it matters</Eyebrow>
+            <Eyebrow>Why it matters</Eyebrow>
             <RevealHeadline
               lines={[
                 "Don’t just show",
                 "the product.",
                 <>
-                  Show the <em className="italic font-semibold text-blush">story</em>.
+                  Show the <em className="italic font-semibold text-[var(--flow-accent)]">story</em>.
                 </>,
               ]}
             />
             <RevealBlock delay={160}>
-              <p className="mt-6 max-w-[48ch] text-base leading-relaxed text-cream/85">
+              <p className="mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--flow-muted)]">
                 The right model turns a flat product shot into a moment people connect with — and connection is what sells. Attention is the new currency; we help brands become unforgettable, not just seen.
               </p>
               <div
                 data-story-stats=""
-                className="mt-10 grid grid-cols-2 gap-6 border-t border-cream/15 pt-8 sm:grid-cols-3"
+                className="mt-10 grid grid-cols-2 gap-6 border-t border-[var(--flow-border)] pt-8 sm:grid-cols-3"
               >
                 {[
                   ["20+", "Active roster faces"],
@@ -502,10 +470,10 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                   ["100%", "Briefed before set"],
                 ].map(([stat, label]) => (
                   <div key={label} data-story-stat="">
-                    <span className="block font-serif text-3xl font-semibold tabular-nums text-cream md:text-4xl">
+                    <span className="block font-serif text-3xl font-semibold tabular-nums text-[var(--flow-fg)] md:text-4xl">
                       {stat}
                     </span>
-                    <span className="mt-1 block text-xs text-cream/70">{label}</span>
+                    <span className="mt-1 block text-xs text-[var(--flow-subtle)]">{label}</span>
                   </div>
                 ))}
               </div>
@@ -515,7 +483,11 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* Featured Talent & Comp Card */}
-      <section ref={compSectionRef} className="bg-sand py-24 md:py-32">
+      <section
+        ref={compSectionRef}
+        data-flow-stop="comp"
+        className="py-24 text-[var(--flow-fg)] md:py-32"
+      >
         <div className="mx-auto grid w-[min(1220px,100%-44px)] items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div data-comp-card="">
             <button
@@ -524,7 +496,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 onOpenLightbox(featuredEntry.id, e.currentTarget.getBoundingClientRect())
               }
               aria-label="Inspect Anjana Heenatigala full comp card"
-              className="group mx-auto block w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#d6bea2] text-left shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-4 focus-visible:ring-offset-sand lg:mx-0"
+              className="group mx-auto block w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#d6bea2] text-left shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-4 lg:mx-0"
             >
               <EditorialImage
                 src={FEATURED_COMPCARD_IMAGE}
@@ -544,16 +516,16 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               lines={[
                 "The comp card,",
                 <>
-                  the <em className="italic font-semibold text-mag">signature</em>.
+                  the <em className="italic font-semibold text-[var(--flow-accent)]">signature</em>.
                 </>,
               ]}
             />
             <RevealBlock delay={140}>
-              <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-char/85">
+              <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-[var(--flow-muted)]">
                 Every model comes with a full comp card — the specs a brand needs up front, so you cast on real information, not guesswork.
               </p>
 
-              <dl className="my-8 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-ink/12 py-7">
+              <dl className="my-8 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[var(--flow-border)] py-7">
                 {[
                   ["Height", featuredEntry.specs.height],
                   ["Eyes", featuredEntry.specs.eyes],
@@ -561,10 +533,10 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                   ["Shoes", featuredEntry.specs.shoes],
                 ].map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-char/60">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--flow-subtle)]">
                       {k}
                     </dt>
-                    <dd className="mt-1 font-serif text-2xl font-medium tabular-nums text-ink">
+                    <dd className="mt-1 font-serif text-2xl font-medium tabular-nums text-[var(--flow-fg)]">
                       {v}
                     </dd>
                   </div>
@@ -575,14 +547,14 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 <button
                   type="button"
                   onClick={() => onOpenLightbox(featuredEntry.id)}
-                  className="inline-flex min-h-[46px] items-center rounded-full bg-ink px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-cream transition-colors duration-200 hover:bg-mag whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-[var(--flow-fg)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-bg)] transition-colors duration-200 hover:bg-mag hover:text-paper whitespace-nowrap shrink-0"
                 >
                   Open full comp card
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenInquiry("brand", featuredEntry)}
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-ink/30 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-cream whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
                 >
                   Book Anjana
                 </button>
@@ -593,7 +565,12 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* For Brands — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
-      <section ref={hireSectionRef} id="hire" className="overflow-clip py-24 md:py-32">
+      <section
+        ref={hireSectionRef}
+        id="hire"
+        data-flow-stop="hire"
+        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
+      >
         <div className="mx-auto w-[min(1220px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -601,7 +578,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               <RevealHeadline
                 lines={[
                   <>
-                    Why <em className="italic font-semibold text-mag">hire</em> from us.
+                    Why <em className="italic font-semibold text-[var(--flow-accent)]">hire</em> from us.
                   </>,
                 ]}
               />
@@ -610,7 +587,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               <button
                 type="button"
                 onClick={() => onOpenInquiry("brand")}
-                className="inline-flex min-h-[46px] items-center rounded-full border border-ink/30 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-cream whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
               >
                 Start a casting brief
               </button>
@@ -660,15 +637,20 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
-      <section ref={joinSectionRef} id="join" className="overflow-clip bg-char py-24 text-cream md:py-32">
+      <section
+        ref={joinSectionRef}
+        id="join"
+        data-flow-stop="join"
+        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
+      >
         <div className="mx-auto w-[min(1220px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <Eyebrow onDark>For models</Eyebrow>
+              <Eyebrow>For models</Eyebrow>
               <RevealHeadline
                 lines={[
                   <>
-                    Why <em className="italic font-semibold text-blush">join</em> with us.
+                    Why <em className="italic font-semibold text-[var(--flow-accent)]">join</em> with us.
                   </>,
                 ]}
               />
@@ -677,7 +659,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               <button
                 type="button"
                 onClick={() => onOpenInquiry("model")}
-                className="inline-flex min-h-[46px] items-center rounded-full border border-cream/35 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-cream transition-colors duration-200 hover:border-cream hover:bg-cream hover:text-ink whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
               >
                 Apply as talent
               </button>
@@ -727,10 +709,15 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* Signature Magenta CTA Band with opposing scroll scrub */}
-      <section ref={ctaSectionRef} id="contact" className="overflow-clip bg-mag py-24 text-center text-paper md:py-32">
+      <section
+        ref={ctaSectionRef}
+        id="contact"
+        data-flow-stop="contact"
+        className="overflow-clip py-24 text-center text-[var(--flow-fg)] md:py-32"
+      >
         <div className="mx-auto w-[min(1100px,100%-44px)]">
           <RevealBlock>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-paper/80">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--flow-subtle)]">
               Get in touch
             </p>
           </RevealBlock>
@@ -743,7 +730,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
             </span>
           </h2>
           <RevealBlock delay={160}>
-            <p className="mx-auto mt-6 max-w-[46ch] text-base leading-relaxed text-paper/90">
+            <p className="mx-auto mt-6 max-w-[46ch] text-base leading-relaxed text-[var(--flow-muted)]">
               Start a casting or apply as talent — reach us here or send a direct message on Instagram.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3.5">
@@ -758,7 +745,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 href={IG}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center rounded-full border border-paper/55 px-7 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors duration-200 hover:bg-paper/10 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] items-center rounded-full border border-[var(--flow-border)] px-7 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-paper/10 whitespace-nowrap shrink-0"
               >
                 @modelgridlk
               </a>
@@ -768,7 +755,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* Quiet Editorial Footer with original logo */}
-      <footer className="bg-ink py-12 text-cream">
+      <footer data-flow-stop="footer" className="py-12 text-[var(--flow-fg)]">
         <div className="mx-auto flex w-[min(1220px,100%-44px)] flex-wrap items-center justify-between gap-6 text-sm">
           <a href="#" aria-label="Model Grid" className="inline-flex items-center">
             <img
@@ -778,14 +765,14 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
               className="h-9 w-auto object-contain"
             />
           </a>
-          <span className="text-xs uppercase tracking-[0.16em] text-cream/65">
+          <span className="text-xs uppercase tracking-[0.16em] text-[var(--flow-subtle)]">
             Colombo, Sri Lanka
           </span>
           <a
             href={IG}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-cream/85 transition-colors hover:text-blush"
+            className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--flow-muted)] transition-colors hover:text-[var(--flow-accent)]"
           >
             @modelgridlk
           </a>

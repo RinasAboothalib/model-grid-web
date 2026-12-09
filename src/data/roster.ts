@@ -1,3 +1,4 @@
+import logoDarkImg from "@/assets/enhanced/logo-dark.png"
 import logoImg from "@/assets/enhanced/logo-light.png"
 import p1Img from "@/assets/enhanced/p1.jpg"
 import p2Img from "@/assets/enhanced/p2.jpg"
@@ -36,6 +37,7 @@ export interface TalentEntry {
 }
 
 export const BRAND_LOGO = logoImg
+export const BRAND_LOGO_DARK = logoDarkImg
 export const HERO_PORTRAIT = p3Img
 export const STORY_IMAGE = p11Img
 export const FEATURED_COMPCARD_IMAGE = p6Img

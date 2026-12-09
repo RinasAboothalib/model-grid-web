@@ -57,7 +57,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     const lenis = new Lenis({
-      lerp: 0.11,
+      lerp: 0.068,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.35,
       smoothWheel: true,
       autoRaf: false,
       anchors: true,
@@ -161,7 +163,7 @@ function clamp(v: number, min: number, max: number) {
 function stepParallax(now: number) {
   const dt = lastTime ? Math.min(64, now - lastTime) : 16
   lastTime = now
-  const alpha = 1 - Math.exp(-dt / 90)
+  const alpha = 1 - Math.exp(-dt / 130)
   const vh = window.innerHeight || 900
   let anyActive = false
 
@@ -236,3 +238,144 @@ export function useDampedParallax(
     }
   }, [containerRef, targetRef, rangePx, scaleBoost, reduced])
 }
+
+export interface FlowStop {
+  id: string
+  bg: string
+  fg: string
+  muted: string
+  subtle: string
+  accent: string
+  border: string
+  dotOpacity: number
+}
+
+function smoothstep(edge0: number, edge1: number, x: number) {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Continuously interpolates root CSS theme variables (--flow-bg, --flow-fg, etc.)
+ * as [data-flow-stop] sections glide through the viewport so page colors flow
+ * seamlessly without hard section divisions.
+ */
+export function useScrollColorFlow(
+  rootRef: React.RefObject<HTMLElement | null>,
+  stops: FlowStop[],
+) {
+  React.useEffect(() => {
+    const container = rootRef.current
+    if (!container || stops.length === 0 || typeof window === "undefined") return
+
+    const htmlStyle = document.documentElement.style
+    let raf = 0
+    let lastTs = 0
+    const curRaw = new Float32Array(Math.max(0, stops.length - 1))
+
+    const applyStop = (state: {
+      bg: string
+      fg: string
+      muted: string
+      subtle: string
+      accent: string
+      border: string
+      dotOpacity: number
+    }) => {
+      htmlStyle.setProperty("--flow-bg", state.bg)
+      htmlStyle.setProperty("--flow-fg", state.fg)
+      htmlStyle.setProperty("--flow-muted", state.muted)
+      htmlStyle.setProperty("--flow-subtle", state.subtle)
+      htmlStyle.setProperty("--flow-accent", state.accent)
+      htmlStyle.setProperty("--flow-border", state.border)
+      htmlStyle.setProperty("--flow-dot-opacity", state.dotOpacity.toFixed(3))
+    }
+
+    const computeTargets = () => {
+      const vh = window.innerHeight || 900
+      const startY = vh * 1.06
+      const endY = vh * 0.14
+      const span = Math.max(160, startY - endY)
+      return stops.slice(1).map((stop) => {
+        const el = container.querySelector<HTMLElement>(`[data-flow-stop="${stop.id}"]`)
+        if (!el) return 0
+        const top = el.getBoundingClientRect().top
+        return clamp((startY - top) / span, 0, 1)
+      })
+    }
+
+    const renderFromWeights = (weights: ArrayLike<number>) => {
+      let bg = stops[0].bg
+      let fg = stops[0].fg
+      let muted = stops[0].muted
+      let subtle = stops[0].subtle
+      let accent = stops[0].accent
+      let border = stops[0].border
+      let dotOpacity = stops[0].dotOpacity
+
+      for (let i = 1; i < stops.length; i++) {
+        const stop = stops[i]
+        const raw = weights[i - 1] ?? 0
+        if (raw <= 0.0005) continue
+
+        const bgT = 0.5 - 0.5 * Math.cos(Math.PI * raw)
+        const fgT = smoothstep(0.26, 0.74, raw)
+
+        bg = gsap.utils.interpolate(bg, stop.bg, bgT)
+        fg = gsap.utils.interpolate(fg, stop.fg, fgT)
+        muted = gsap.utils.interpolate(muted, stop.muted, fgT)
+        subtle = gsap.utils.interpolate(subtle, stop.subtle, fgT)
+        accent = gsap.utils.interpolate(accent, stop.accent, fgT)
+        border = gsap.utils.interpolate(border, stop.border, fgT)
+        dotOpacity = dotOpacity + (stop.dotOpacity - dotOpacity) * bgT
+      }
+
+      applyStop({ bg, fg, muted, subtle, accent, border, dotOpacity })
+    }
+
+    const tick = (now: number) => {
+      const dt = lastTs ? Math.min(64, now - lastTs) : 16
+      lastTs = now
+      const alpha = 1 - Math.exp(-dt / 95)
+      const targets = computeTargets()
+      let settled = true
+
+      for (let i = 0; i < targets.length; i++) {
+        const diff = targets[i] - curRaw[i]
+        if (Math.abs(diff) > 0.0008) {
+          curRaw[i] += diff * alpha
+          settled = false
+        } else {
+          curRaw[i] = targets[i]
+        }
+      }
+
+      renderFromWeights(curRaw)
+      raf = settled ? 0 : requestAnimationFrame(tick)
+    }
+
+    const schedule = () => {
+      if (!raf) {
+        lastTs = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
+
+    // Snap initial state cleanly without initial flash
+    const init = computeTargets()
+    for (let i = 0; i < init.length; i++) curRaw[i] = init[i]
+    renderFromWeights(curRaw)
+
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule, { passive: true })
+    ScrollTrigger.addEventListener("refresh", schedule)
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      ScrollTrigger.removeEventListener("refresh", schedule)
+    }
+  }, [rootRef, stops])
+}
+
