@@ -755,27 +755,30 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       </section>
 
       {/* Quiet Editorial Footer with original logo */}
-      <footer data-flow-stop="footer" className="py-12 text-[var(--flow-fg)]">
-        <div className="mx-auto flex w-[min(1220px,100%-44px)] flex-wrap items-center justify-between gap-6 text-sm">
-          <a href="#" aria-label="Model Grid" className="inline-flex items-center">
-            <img
-              src={BRAND_LOGO}
-              alt="Model Grid"
-              referrerPolicy="no-referrer"
-              className="h-9 w-auto object-contain"
-            />
-          </a>
-          <span className="text-xs uppercase tracking-[0.16em] text-[var(--flow-subtle)]">
+      <footer data-flow-stop="footer" className="py-14 text-[var(--flow-fg)]">
+        <div className="mx-auto flex w-[min(1220px,100%-44px)] flex-col items-center justify-between gap-6 text-center text-sm md:flex-row md:text-left">
+          <div className="order-2 flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium tracking-wide text-[var(--flow-subtle)] md:order-1 md:justify-start">
+            <span>©2026 Model</span>
+            <span className="font-['Dancing_Script'] text-base font-bold text-[var(--flow-accent)]">
+              Grid
+            </span>
+            <span>All rights reserved.</span>
+          </div>
+
+          <div className="order-1 flex justify-center md:order-2">
+            <a href="#" aria-label="Model Grid" className="inline-flex items-center justify-center">
+              <img
+                src={BRAND_LOGO}
+                alt="Model Grid"
+                referrerPolicy="no-referrer"
+                className="h-10 w-auto object-contain"
+              />
+            </a>
+          </div>
+
+          <span className="order-3 hidden text-xs uppercase tracking-[0.16em] text-[var(--flow-subtle)] md:block md:text-right">
             Colombo, Sri Lanka
           </span>
-          <a
-            href={IG}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--flow-muted)] transition-colors hover:text-[var(--flow-accent)]"
-          >
-            @modelgridlk
-          </a>
         </div>
       </footer>
     </>
