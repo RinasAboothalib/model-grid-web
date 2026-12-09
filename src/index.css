@@ -1,0 +1,175 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cream: #f7f2ea;
+  --sand: #efe6d8;
+  --char: #241d18;
+  --ink: #17120f;
+  --mag: #c8184f;
+  --deep: #a1123f;
+  --blush: #e68aa6;
+  --paper: #fffdf9;
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.font-serif {
+  font-variant-numeric: lining-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Hide horizontal scrollbar on fallback touch tracks */
+.no-bar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Editorial monumental display scale */
+.editorial-display {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.editorial-display-lg {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2.85rem, 6.5vw, 5.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Masked editorial text reveal */
+.reveal-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.reveal-line {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  transition:
+    transform 0.85s var(--ease-editorial),
+    opacity 0.65s var(--ease-editorial);
+  will-change: transform, opacity;
+}
+
+.reveal-line[data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* Smooth fade + rise for body blocks */
+.reveal-fade {
+  transform: translate3d(0, 22px, 0);
+  opacity: 0;
+  transition:
+    transform 0.75s var(--ease-editorial),
+    opacity 0.65s var(--ease-editorial);
+  will-change: transform, opacity;
+}
+
+.reveal-fade[data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* Image curtain reveal */
+.curtain-frame {
+  clip-path: inset(8% 0 0 0);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(1.03);
+  transition:
+    clip-path 0.95s var(--ease-editorial),
+    transform 1.05s var(--ease-editorial),
+    opacity 0.6s var(--ease-editorial);
+  will-change: clip-path, transform, opacity;
+}
+
+.curtain-frame[data-visible="true"] {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Compositor-only editorial marquee */
+@keyframes mg-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mg-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mg-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.mg-marquee-wrap:hover .mg-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line,
+  .reveal-fade,
+  .curtain-frame {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .mg-marquee-track {
+    animation: none !important;
+  }
+}
