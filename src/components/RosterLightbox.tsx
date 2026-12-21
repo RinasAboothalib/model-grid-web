@@ -147,7 +147,7 @@ export default function RosterLightbox({
           alt={entry.talentName}
           referrerPolicy="no-referrer"
           className={
-            "h-[40dvh] w-full lg:h-full lg:w-[60vw] lg:mr-auto " +
+            "h-[36dvh] w-full lg:h-full lg:w-[60vw] lg:mr-auto " +
             (entry.isGraphicCard
               ? "object-contain p-3 lg:p-14"
               : "object-cover object-[50%_18%]")
@@ -160,9 +160,9 @@ export default function RosterLightbox({
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
-        className="absolute inset-x-0 bottom-0 flex max-h-[62dvh] flex-col justify-between overflow-y-auto overscroll-contain rounded-t-[28px] bg-cream px-5 pt-2 lg:inset-x-3 lg:rounded-[28px] lg:p-6 text-ink shadow-2xl lg:inset-y-8 lg:left-auto lg:right-8 lg:max-h-none lg:w-[min(38vw,540px)] lg:p-11"
+        className="absolute inset-x-0 bottom-0 flex max-h-[66dvh] flex-col justify-between overflow-hidden rounded-t-[28px] bg-cream px-5 pt-2 lg:inset-x-3 lg:rounded-[28px] lg:p-6 text-ink shadow-2xl lg:inset-y-8 lg:left-auto lg:right-8 lg:max-h-none lg:overflow-y-auto lg:w-[min(38vw,540px)] lg:p-11"
       >
-        <div>
+        <div data-lenis-prevent className="min-h-0 overflow-y-auto overscroll-contain lg:min-h-fit lg:overflow-visible">
           {/* Drag handle: swipe down or tap to close. */}
           <button
             type="button"
@@ -217,7 +217,7 @@ export default function RosterLightbox({
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-char/55">
                   {label}
                 </dt>
-                <dd className="mt-1 font-serif text-xl font-medium tabular-nums text-ink">
+                <dd className="mt-0.5 font-serif text-base lg:mt-1 lg:text-xl font-medium tabular-nums text-ink">
                   {value}
                 </dd>
               </div>
@@ -225,14 +225,14 @@ export default function RosterLightbox({
           </dl>
         </div>
 
-        <div className="sticky bottom-0 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 bg-cream pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 lg:static lg:mt-8 lg:pb-0 lg:pt-6">
+        <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-ink/10 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 lg:mt-8 lg:pb-0 lg:pt-6">
           <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:flex-wrap lg:items-center lg:gap-3">
             <button
               type="button"
               onClick={() => onRequestBooking(entry)}
               className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-mag px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-paper lg:px-6 transition-colors duration-200 hover:bg-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-2 whitespace-nowrap shrink-0"
             >
-              Shortlist for casting
+              Shortlist<span className="hidden lg:inline">&nbsp;for casting</span>
             </button>
             <a
               href="https://ig.me/m/modelgridlk"
@@ -240,7 +240,7 @@ export default function RosterLightbox({
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink/25 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-ink lg:px-5 transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-cream whitespace-nowrap shrink-0"
             >
-              DM on Instagram
+              <span className="hidden lg:inline">DM on&nbsp;</span>Instagram
             </a>
           </div>
 
