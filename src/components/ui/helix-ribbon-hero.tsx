@@ -79,6 +79,7 @@ const CSS = [
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--flow-fg,var(--hrh-fg));background:transparent;--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-video{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}",
+  ".hrh-video::after{content:'';position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(rgba(23,18,15,.7),rgba(23,18,15,.35) 55%,transparent)}",
   ".hrh-video~* :is(a,p,.hrh-line,.hrh-cta){text-shadow:0 1px 3px rgba(23,18,15,.6),0 2px 18px rgba(23,18,15,.45)}",
   ".hrh-video~* .hrh-brand-logo{filter:drop-shadow(0 1px 4px rgba(23,18,15,.7))}",
   ".hrh-video video{width:100%;height:100%;object-fit:cover}",
