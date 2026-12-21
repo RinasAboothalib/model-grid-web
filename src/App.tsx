@@ -148,6 +148,7 @@ export default function App() {
             label: "Sign up",
             onClick: () => openInquiry("model"),
           }}
+          video={{ src: "/videos/hero.mp4", mobileSrc: "/videos/hero-mobile.mp4", poster: "/videos/hero-poster.jpg" }}
           actions={[
             { label: "Sign up as a model", onClick: () => openInquiry("model") },
             { label: "Book talent", onClick: () => openInquiry("brand") },

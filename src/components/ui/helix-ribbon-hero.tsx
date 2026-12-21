@@ -35,6 +35,8 @@ export interface HelixRibbonHeroProps {
   pinnedImages?: HeroPinnedItem[]
   brand?: string
   brandLogo?: string
+  /** Muted looping background video, with an upright cut for phones. */
+  video?: { src: string; mobileSrc: string; poster: string }
   /** Buttons shown under the intro on phones. */
   actions?: { label: string; onClick: () => void }[]
   links?: { label: string; href: string }[]
@@ -76,6 +78,10 @@ const CSS = [
   ".hrh-root{position:relative;width:100%;isolation:isolate}",
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--flow-fg,var(--hrh-fg));background:transparent;--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
+  ".hrh-video{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}",
+  ".hrh-video~* :is(a,p,.hrh-line,.hrh-cta){text-shadow:0 1px 3px rgba(23,18,15,.6),0 2px 18px rgba(23,18,15,.45)}",
+  ".hrh-video~* .hrh-brand-logo{filter:drop-shadow(0 1px 4px rgba(23,18,15,.7))}",
+  ".hrh-video video{width:100%;height:100%;object-fit:cover}",
   ".hrh-view{position:absolute;inset:0;z-index:2;pointer-events:none;perspective-origin:50% 50%}",
   ".hrh-pins{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}",
   ".hrh-pin{position:absolute;will-change:transform,opacity}",
@@ -115,7 +121,7 @@ const CSS = [
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .78s cubic-bezier(.16,1,.3,1) both}",
   ".hrh-root[data-ready=true] .hrh-port-inner{animation:hrh-card3d .85s cubic-bezier(.2,1.3,.4,1) both}",
   ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .75s cubic-bezier(.16,1,.3,1) .5s both}",
-  ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:calc(var(--hrh-g) * .68) var(--hrh-g);background:var(--flow-bg,var(--hrh-bg));font-size:13px;font-weight:600;letter-spacing:.04em;line-height:1}",
+  ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:calc(var(--hrh-g) * .68) var(--hrh-g);background:transparent;font-size:13px;font-weight:600;letter-spacing:.04em;line-height:1}",
   ".hrh-brand{display:inline-flex;align-items:center;flex-shrink:0;color:inherit;text-decoration:none;cursor:pointer}",
   ".hrh-brand-logo{height:36px;width:auto;object-fit:contain;background:transparent;border:0;border-radius:0;flex-shrink:0;display:block}",
   ".hrh-links{display:flex;align-items:center;gap:24px;white-space:nowrap}",
@@ -156,6 +162,7 @@ export default function HelixRibbonHero({
   brand = "Model Grid",
   brandLogo,
   actions = [],
+  video,
   links = [],
   cta = { label: "Book talent" },
   count = "",
@@ -502,6 +509,27 @@ export default function HelixRibbonHero({
     >
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
+        {video ? (
+          <div className="hrh-video" aria-hidden="true">
+            <video
+              // React leaves "muted" out of server HTML, so set it before playing or autoplay is blocked.
+              ref={(el) => {
+                if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+                el.muted = true
+                el.play().catch(() => {})
+              }}
+              poster={video.poster}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              tabIndex={-1}
+            >
+              <source src={video.mobileSrc} type="video/mp4" media="(max-width: 767px)" />
+              <source src={video.src} type="video/mp4" />
+            </video>
+          </div>
+        ) : null}
         {pinnedImages.length > 0 ? (
           <div ref={pinsRef} className="hrh-pins" aria-hidden="true">
             {pinnedImages.slice(0, 8).map((item, idx) => {
