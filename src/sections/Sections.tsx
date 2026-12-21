@@ -14,17 +14,6 @@ import { gsap, ScrollTrigger, useReducedMotion, useReveal } from "@/lib/motion"
 
 const IG = "https://www.instagram.com/modelgridlk/"
 
-function Eyebrow({ children }: { children: React.ReactNode; onDark?: boolean }) {
-  const { ref, visible } = useReveal(0.15)
-  return (
-    <div ref={ref} data-visible={visible ? "true" : "false"} className="reveal-fade">
-      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--flow-accent)]">
-        {children}
-      </p>
-    </div>
-  )
-}
-
 function RevealHeadline({
   lines,
   className = "editorial-display",
@@ -328,7 +317,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         className="flex min-h-[100svh] flex-col justify-center py-14 text-center md:min-h-0 text-[var(--flow-fg)] md:py-28"
       >
         <div className="mx-auto w-[min(820px,100%-44px)]">
-          <Eyebrow>New faces wanted</Eyebrow>
           <h2 id="signup-title" className="editorial-display">
             Interested in <em className="italic font-semibold text-[var(--flow-accent)]">modeling</em>?
           </h2>
@@ -388,7 +376,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         <div className="relative z-10 mx-auto w-[min(1320px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <Eyebrow>Agency lookbooks</Eyebrow>
               <h2
                 id="roster-title"
                 className="editorial-display text-[var(--flow-fg)]"
@@ -473,7 +460,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
           </div>
 
           <div className="flex flex-col justify-center">
-            <Eyebrow>Featured talent</Eyebrow>
             <RevealHeadline
               lines={[
                 "The comp card,",
@@ -536,7 +522,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         <div className="mx-auto w-[min(1220px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <Eyebrow>For brands &amp; producers</Eyebrow>
               <RevealHeadline
                 lines={[
                   <>
@@ -567,9 +552,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
-                      <span className="mb-2 block text-xs font-sans font-semibold uppercase tracking-[0.16em] opacity-65 tabular-nums">
-                        {card.step}
-                      </span>
                       {card.title}
                     </span>
                     <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
@@ -606,11 +588,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         className="overflow-clip py-14 text-center text-[var(--flow-fg)] md:py-32"
       >
         <div className="mx-auto w-[min(1100px,100%-44px)]">
-          <RevealBlock>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--flow-subtle)]">
-              Get in touch
-            </p>
-          </RevealBlock>
           <h2 className="editorial-display-lg mx-auto">
             <span data-cta-left="" className="block will-change-transform">
               Let’s find your

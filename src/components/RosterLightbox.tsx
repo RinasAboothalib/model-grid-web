@@ -147,10 +147,10 @@ export default function RosterLightbox({
           alt={entry.talentName}
           referrerPolicy="no-referrer"
           className={
-            "h-[36dvh] w-full lg:h-full lg:w-[60vw] lg:mr-auto " +
+            "h-[46dvh] w-full lg:h-full lg:w-[60vw] lg:mr-auto " +
             (entry.isGraphicCard
-              ? "object-contain p-3 lg:p-14"
-              : "object-cover object-[50%_18%]")
+              ? "object-contain p-3 lg:p-6"
+              : "object-contain lg:object-cover lg:object-[50%_18%]")
           }
         />
       </div>
@@ -160,7 +160,7 @@ export default function RosterLightbox({
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
-        className="absolute inset-x-0 bottom-0 flex max-h-[66dvh] flex-col justify-between overflow-hidden rounded-t-[28px] bg-cream px-5 pt-2 lg:inset-x-3 lg:rounded-[28px] lg:p-6 text-ink shadow-2xl lg:inset-y-8 lg:left-auto lg:right-8 lg:max-h-none lg:overflow-y-auto lg:w-[min(38vw,540px)] lg:p-11"
+        className="absolute inset-x-0 bottom-0 flex max-h-[54dvh] flex-col justify-between overflow-hidden rounded-t-[28px] bg-cream px-5 pt-2 lg:inset-x-3 lg:rounded-[28px] lg:p-6 text-ink shadow-2xl lg:inset-y-0 lg:my-auto lg:h-fit lg:left-auto lg:right-8 lg:max-h-[calc(100dvh-64px)] lg:overflow-y-auto lg:w-[min(38vw,540px)] lg:p-11"
       >
         <div data-lenis-prevent className="min-h-0 overflow-y-auto overscroll-contain lg:min-h-fit lg:overflow-visible">
           {/* Drag handle: swipe down or tap to close. */}
@@ -203,7 +203,7 @@ export default function RosterLightbox({
           <h3 className="mt-2 font-serif text-2xl lg:mt-4 lg:text-3xl font-semibold leading-[1.02] tracking-tight md:text-5xl">
             {entry.talentName}
           </h3>
-          <p className="mt-2 text-sm text-char/75">{entry.credits}</p>
+          <p className="mt-2 hidden text-sm text-char/75 lg:block">{entry.credits}</p>
           <p className="mt-3 text-sm lg:mt-5 lg:text-[15px] leading-relaxed text-ink/90">{entry.caption}</p>
 
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-ink/10 pt-4 lg:mt-7 lg:gap-y-5 lg:pt-6">
