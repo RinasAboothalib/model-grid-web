@@ -9,7 +9,12 @@ import { allow } from "@/lib/server/rate-limit"
 
 export async function login(form: FormData) {
   // 10 tries per 15 minutes. If the database is unreachable, nobody gets in.
-  if (!(await allow("login", await headers(), 10, 900).catch(() => false))) redirect("/staff?error=2")
+  const allowed = await allow("login", await headers(), 10, 900).catch((error) => {
+    console.error("Staff login: database unreachable", error)
+    return null
+  })
+  if (allowed === null) redirect("/staff?error=3")
+  if (!allowed) redirect("/staff?error=2")
   if (!credentialsMatch(String(form.get("email") ?? ""), String(form.get("password") ?? ""))) {
     await new Promise((resolve) => setTimeout(resolve, 1000)) // slows down guessing
     redirect("/staff?error=1")

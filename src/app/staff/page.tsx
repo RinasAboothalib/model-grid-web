@@ -84,7 +84,11 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           />
           {params.error && (
             <p role="alert" className="mt-2 text-sm text-mag">
-              {params.error === "2" ? "Login is blocked for now. Wait 15 minutes and try again." : "Wrong email or password."}
+              {params.error === "3"
+                ? "Can't reach the database. Check DATABASE_URL on the server, then redeploy."
+                : params.error === "2"
+                  ? "Login is blocked for now. Wait 15 minutes and try again."
+                  : "Wrong email or password."}
             </p>
           )}
           <button disabled={!configured} className="mt-6 min-h-[48px] w-full rounded-full bg-mag font-semibold text-paper disabled:opacity-50">
