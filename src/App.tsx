@@ -26,6 +26,16 @@ const FLOW_STOPS: FlowStop[] = [
     dotOpacity: 0,
   },
   {
+    id: "signup",
+    bg: "#F7F2EA",
+    fg: "#17120F",
+    muted: "rgba(36, 29, 24, 0.84)",
+    subtle: "rgba(36, 29, 24, 0.62)",
+    accent: "#C8184F",
+    border: "rgba(23, 18, 15, 0.22)",
+    dotOpacity: 0,
+  },
+  {
     id: "join",
     bg: "#241D18",
     fg: "#F7F2EA",

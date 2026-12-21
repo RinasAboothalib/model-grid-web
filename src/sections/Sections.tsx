@@ -331,6 +331,31 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         </div>
       </div>
 
+      {/* Model signup */}
+      <section
+        id="signup"
+        data-flow-stop="signup"
+        aria-labelledby="signup-title"
+        className="py-20 text-center text-[var(--flow-fg)] md:py-28"
+      >
+        <div className="mx-auto w-[min(820px,100%-44px)]">
+          <Eyebrow>New faces wanted</Eyebrow>
+          <h2 id="signup-title" className="editorial-display">
+            Interested in <em className="italic font-semibold text-[var(--flow-accent)]">modeling</em>?
+          </h2>
+          <p className="mx-auto mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--flow-muted)]">
+            No agency experience required. Tell us where you are based and share your portfolio or Instagram.
+          </p>
+          <button
+            type="button"
+            onClick={() => onOpenInquiry("model")}
+            className="mt-9 inline-flex min-h-[48px] items-center rounded-full bg-mag px-8 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors duration-200 hover:bg-deep"
+          >
+            Sign up as a model
+          </button>
+        </div>
+      </section>
+
       {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
       <section
         ref={joinSectionRef}
