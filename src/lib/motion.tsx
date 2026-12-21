@@ -8,11 +8,7 @@ gsap.registerPlugin(ScrollTrigger)
 export { gsap, ScrollTrigger }
 
 export function useReducedMotion() {
-  const [reduced, setReduced] = React.useState(() =>
-    typeof window !== "undefined" && !!window.matchMedia
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  )
+  const [reduced, setReduced] = React.useState(false)
 
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return

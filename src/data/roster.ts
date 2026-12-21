@@ -36,16 +36,16 @@ export interface TalentEntry {
   credits: string
 }
 
-export const BRAND_LOGO = logoImg
-export const BRAND_LOGO_DARK = logoDarkImg
-export const HERO_PORTRAIT = p3Img
-export const STORY_IMAGE = p11Img
-export const FEATURED_COMPCARD_IMAGE = p6Img
+export const BRAND_LOGO = logoImg.src
+export const BRAND_LOGO_DARK = logoDarkImg.src
+export const HERO_PORTRAIT = p3Img.src
+export const STORY_IMAGE = p11Img.src
+export const FEATURED_COMPCARD_IMAGE = p6Img.src
 
 export const ALL_ENTRIES: TalentEntry[] = [
   {
     id: "anjana-h",
-    src: p6Img,
+    src: p6Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#d6bea2",
@@ -65,7 +65,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "on-set",
-    src: p3Img,
+    src: p3Img.src,
     aspect: 9 / 16,
     isGraphicCard: false,
     surfaceBg: "#241d18",
@@ -85,7 +85,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "campaign",
-    src: p11Img,
+    src: p11Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#1c1c1c",
@@ -105,7 +105,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "show-the-story",
-    src: p4Img,
+    src: p4Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -125,7 +125,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "who-we-are",
-    src: p2Img,
+    src: p2Img.src,
     aspect: 1,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -145,7 +145,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "join-the-grid",
-    src: p8Img,
+    src: p8Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#1b1b1b",
@@ -165,7 +165,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "why-join",
-    src: p1Img,
+    src: p1Img.src,
     aspect: 1,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -185,7 +185,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "why-hire",
-    src: p5Img,
+    src: p5Img.src,
     aspect: 1,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -205,7 +205,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "what-brands-look-for",
-    src: p7Img,
+    src: p7Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -225,7 +225,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "commercial-network",
-    src: p9Img,
+    src: p9Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#ffffff",
@@ -245,7 +245,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "attention",
-    src: p10Img,
+    src: p10Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#1b1b1b",
@@ -265,7 +265,7 @@ export const ALL_ENTRIES: TalentEntry[] = [
   },
   {
     id: "belief",
-    src: p12Img,
+    src: p12Img.src,
     aspect: 4 / 5,
     isGraphicCard: true,
     surfaceBg: "#1b1b1b",
@@ -314,12 +314,3 @@ export const HERO_PINNED_IMAGES = [
   fit: entry.isGraphicCard ? ("contain" as const) : ("cover" as const),
 }))
 
-// Exact 12-item ribbon from the original repository (first 6 fill the closing grid)
-export const HELIX_RIBBON_PROJECTS = ALL_ENTRIES.map((item) => ({
-  id: item.id,
-  src: item.src,
-  title: item.title,
-  aspect: item.aspect,
-  fit: item.isGraphicCard ? ("contain" as const) : ("cover" as const),
-  surfaceBg: item.surfaceBg,
-}))

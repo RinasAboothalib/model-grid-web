@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import InquiryDrawer, { type InquiryMode } from "@/components/InquiryDrawer"
 import RosterLightbox from "@/components/RosterLightbox"
@@ -5,7 +7,6 @@ import HelixRibbonHero from "@/components/ui/helix-ribbon-hero"
 import {
   ALL_ENTRIES,
   BRAND_LOGO,
-  HELIX_RIBBON_PROJECTS,
   HERO_PINNED_IMAGES,
   HERO_PORTRAIT,
   type TalentEntry,
@@ -25,6 +26,16 @@ const FLOW_STOPS: FlowStop[] = [
     dotOpacity: 0,
   },
   {
+    id: "join",
+    bg: "#241D18",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.85)",
+    subtle: "rgba(247, 242, 234, 0.68)",
+    accent: "#E68AA6",
+    border: "rgba(247, 242, 234, 0.26)",
+    dotOpacity: 0,
+  },
+  {
     id: "roster",
     bg: "#17120F",
     fg: "#F7F2EA",
@@ -33,16 +44,6 @@ const FLOW_STOPS: FlowStop[] = [
     accent: "#E68AA6",
     border: "rgba(247, 242, 234, 0.22)",
     dotOpacity: 1,
-  },
-  {
-    id: "story",
-    bg: "#241D18",
-    fg: "#F7F2EA",
-    muted: "rgba(247, 242, 234, 0.85)",
-    subtle: "rgba(247, 242, 234, 0.68)",
-    accent: "#E68AA6",
-    border: "rgba(247, 242, 234, 0.16)",
-    dotOpacity: 0,
   },
   {
     id: "comp",
@@ -62,16 +63,6 @@ const FLOW_STOPS: FlowStop[] = [
     subtle: "rgba(36, 29, 24, 0.62)",
     accent: "#C8184F",
     border: "rgba(23, 18, 15, 0.22)",
-    dotOpacity: 0,
-  },
-  {
-    id: "join",
-    bg: "#241D18",
-    fg: "#F7F2EA",
-    muted: "rgba(247, 242, 234, 0.85)",
-    subtle: "rgba(247, 242, 234, 0.68)",
-    accent: "#E68AA6",
-    border: "rgba(247, 242, 234, 0.26)",
     dotOpacity: 0,
   },
   {
@@ -136,12 +127,10 @@ export default function App() {
           portraitAlt="A Model Grid model on set"
           portraits={[]}
           pinnedImages={HERO_PINNED_IMAGES}
-          projects={HELIX_RIBBON_PROJECTS}
           brand="Model Grid"
           brandLogo={BRAND_LOGO}
           links={[
             { label: "Roster", href: "#roster" },
-            { label: "Story", href: "#story" },
             { label: "For brands", href: "#hire" },
             { label: "For models", href: "#join" },
           ]}
@@ -152,9 +141,6 @@ export default function App() {
           bio="Model Grid is a commercial model agency in Colombo — a curated network of faces for the campaigns, catalogues, launches and reels that keep local brands moving."
           background="#C8184F"
           foreground="#F7F2EA"
-          onTileClick={(project, _idx, rect) => {
-            if (project.id) openLightbox(project.id, rect)
-          }}
         />
 
         <Sections

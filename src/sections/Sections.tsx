@@ -8,7 +8,6 @@ import {
   BRAND_LOGO,
   BRAND_LOGO_DARK,
   FEATURED_COMPCARD_IMAGE,
-  STORY_IMAGE,
   type TalentEntry,
 } from "@/data/roster"
 import { gsap, ScrollTrigger, useReducedMotion, useReveal } from "@/lib/motion"
@@ -206,7 +205,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
   const reduced = useReducedMotion()
   const [openBookId, setOpenBookId] = React.useState<string | null>(null)
 
-  const storySectionRef = React.useRef<HTMLElement | null>(null)
   const compSectionRef = React.useRef<HTMLElement | null>(null)
   const hireSectionRef = React.useRef<HTMLElement | null>(null)
   const joinSectionRef = React.useRef<HTMLElement | null>(null)
@@ -268,28 +266,10 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
     }
   }, [reduced])
 
-  // 3. Scrubbed Parallax & Opposing Kinetic Drift on Story, Comp Card & CTA
+  // 3. Scrubbed Parallax & Opposing Kinetic Drift on Comp Card & CTA
   React.useEffect(() => {
     if (reduced) return
     const cleanups: Array<() => void> = []
-
-    if (storySectionRef.current) {
-      const ctx = gsap.context(() => {
-        gsap.from("[data-story-stat]", {
-          y: 36,
-          autoAlpha: 0,
-          stagger: 0.1,
-          duration: 0.65,
-          ease: "back.out(1.5)",
-          scrollTrigger: {
-            trigger: "[data-story-stats]",
-            start: "top 85%",
-            once: true,
-          },
-        })
-      }, storySectionRef)
-      cleanups.push(() => ctx.revert())
-    }
 
     if (compSectionRef.current) {
       const ctx = gsap.context(() => {
@@ -350,6 +330,78 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
           ))}
         </div>
       </div>
+
+      {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
+      <section
+        ref={joinSectionRef}
+        id="join"
+        data-flow-stop="join"
+        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
+      >
+        <div className="mx-auto w-[min(1220px,100%-44px)]">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <Eyebrow>For models</Eyebrow>
+              <RevealHeadline
+                lines={[
+                  <>
+                    Why <em className="italic font-semibold text-[var(--flow-accent)]">join</em> with us.
+                  </>,
+                ]}
+              />
+            </div>
+            <RevealBlock delay={120}>
+              <button
+                type="button"
+                onClick={() => onOpenInquiry("model")}
+                className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
+              >
+                Apply as talent
+              </button>
+            </RevealBlock>
+          </div>
+
+          <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
+            {joinCards.map((card) => (
+              <li key={card.id}>
+                <button
+                  type="button"
+                  data-service-card=""
+                  onClick={(e) => onOpenLightbox(card.id, e.currentTarget.getBoundingClientRect())}
+                  className={`group relative block h-[450px] w-full overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-2xl lg:h-[520px] lg:p-8 ${card.surface}`}
+                >
+                  <span className="flex items-start justify-between gap-4">
+                    <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
+                      <span className="mb-2 block text-xs font-sans font-semibold uppercase tracking-[0.16em] opacity-65 tabular-nums">
+                        {card.step}
+                      </span>
+                      {card.title}
+                    </span>
+                    <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                  </span>
+                  <span className="mt-3 block max-w-[34ch] text-sm leading-relaxed opacity-85">
+                    {card.line}
+                  </span>
+
+                  <span
+                    data-shot=""
+                    style={{ backgroundColor: card.shotBg }}
+                    className="absolute left-7 right-0 top-[53%] block h-[60%] overflow-hidden rounded-tl-2xl border-l border-t border-white/10 shadow-lg lg:left-8"
+                  >
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                      className="h-full w-full object-contain p-2 transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-3"
+                    />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {/* White-Glass Tabbed Lookbook Folders with Spring Physics */}
       <section
@@ -414,68 +466,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 </div>
               )
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* Story */}
-      <section
-        ref={storySectionRef}
-        id="story"
-        data-flow-stop="story"
-        className="py-24 text-[var(--flow-fg)] md:py-32"
-      >
-        <div className="mx-auto grid w-[min(1220px,100%-44px)] items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          <button
-            type="button"
-            onClick={(e) => onOpenLightbox("campaign", e.currentTarget.getBoundingClientRect())}
-            aria-label="Inspect Influence That Drives Results campaign card"
-            className="group block w-full overflow-hidden rounded-[26px] bg-[#1c1c1c] text-left shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush"
-          >
-            <EditorialImage
-              src={STORY_IMAGE}
-              alt="Influence that drives results"
-              className="aspect-[4/5] w-full"
-              imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              objectFit="cover"
-              objectPosition="50% 35%"
-              parallaxRange={18}
-            />
-          </button>
-
-          <div className="flex flex-col justify-center">
-            <Eyebrow>Why it matters</Eyebrow>
-            <RevealHeadline
-              lines={[
-                "Don’t just show",
-                "the product.",
-                <>
-                  Show the <em className="italic font-semibold text-[var(--flow-accent)]">story</em>.
-                </>,
-              ]}
-            />
-            <RevealBlock delay={160}>
-              <p className="mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--flow-muted)]">
-                The right model turns a flat product shot into a moment people connect with — and connection is what sells. Attention is the new currency; we help brands become unforgettable, not just seen.
-              </p>
-              <div
-                data-story-stats=""
-                className="mt-10 grid grid-cols-2 gap-6 border-t border-[var(--flow-border)] pt-8 sm:grid-cols-3"
-              >
-                {[
-                  ["20+", "Active roster faces"],
-                  ["48h", "Shortlist turnaround"],
-                  ["100%", "Briefed before set"],
-                ].map(([stat, label]) => (
-                  <div key={label} data-story-stat="">
-                    <span className="block font-serif text-3xl font-semibold tabular-nums text-[var(--flow-fg)] md:text-4xl">
-                      {stat}
-                    </span>
-                    <span className="mt-1 block text-xs text-[var(--flow-subtle)]">{label}</span>
-                  </div>
-                ))}
-              </div>
-            </RevealBlock>
           </div>
         </div>
       </section>
@@ -618,78 +608,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                     data-shot=""
                     style={{ backgroundColor: card.shotBg }}
                     className="absolute left-7 right-0 top-[53%] block h-[60%] overflow-hidden rounded-tl-2xl border-l border-t border-ink/10 shadow-lg lg:left-8"
-                  >
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      referrerPolicy="no-referrer"
-                      draggable={false}
-                      className="h-full w-full object-contain p-2 transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-3"
-                    />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
-      <section
-        ref={joinSectionRef}
-        id="join"
-        data-flow-stop="join"
-        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
-      >
-        <div className="mx-auto w-[min(1220px,100%-44px)]">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <Eyebrow>For models</Eyebrow>
-              <RevealHeadline
-                lines={[
-                  <>
-                    Why <em className="italic font-semibold text-[var(--flow-accent)]">join</em> with us.
-                  </>,
-                ]}
-              />
-            </div>
-            <RevealBlock delay={120}>
-              <button
-                type="button"
-                onClick={() => onOpenInquiry("model")}
-                className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
-              >
-                Apply as talent
-              </button>
-            </RevealBlock>
-          </div>
-
-          <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
-            {joinCards.map((card) => (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  data-service-card=""
-                  onClick={(e) => onOpenLightbox(card.id, e.currentTarget.getBoundingClientRect())}
-                  className={`group relative block h-[450px] w-full overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-2xl lg:h-[520px] lg:p-8 ${card.surface}`}
-                >
-                  <span className="flex items-start justify-between gap-4">
-                    <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
-                      <span className="mb-2 block text-xs font-sans font-semibold uppercase tracking-[0.16em] opacity-65 tabular-nums">
-                        {card.step}
-                      </span>
-                      {card.title}
-                    </span>
-                    <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </span>
-                  <span className="mt-3 block max-w-[34ch] text-sm leading-relaxed opacity-85">
-                    {card.line}
-                  </span>
-
-                  <span
-                    data-shot=""
-                    style={{ backgroundColor: card.shotBg }}
-                    className="absolute left-7 right-0 top-[53%] block h-[60%] overflow-hidden rounded-tl-2xl border-l border-t border-white/10 shadow-lg lg:left-8"
                   >
                     <img
                       src={card.image}
