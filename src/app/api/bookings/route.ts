@@ -1,4 +1,6 @@
+import { after } from "next/server"
 import { db } from "@/lib/server/db"
+import { notify } from "@/lib/server/notify"
 import { allow } from "@/lib/server/rate-limit"
 
 export async function POST(request: Request) {
@@ -22,5 +24,7 @@ export async function POST(request: Request) {
       { status: 500 },
     )
   }
+  const link = new URL("/staff?tab=bookings", request.url).href
+  after(() => notify(`New booking request: ${name}`, `${name}\n${contact}\n\n${details}\n\nOpen the dashboard: ${link}`))
   return Response.json({ ok: true })
 }

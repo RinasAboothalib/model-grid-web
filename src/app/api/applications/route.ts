@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto"
+import { after } from "next/server"
 import sharp from "sharp"
 import { PHOTO_COUNT, PHOTO_MAX_BYTES, applicationError, readApplication } from "@/lib/application"
 import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
+import { notify } from "@/lib/server/notify"
 import { allow } from "@/lib/server/rate-limit"
 import { deletePhoto, putPhoto } from "@/lib/server/s3"
 
@@ -60,6 +62,11 @@ export async function POST(request: Request) {
     console.error("Application not saved", error)
     await Promise.allSettled(keys.map(deletePhoto))
     return fail("We couldn't save your application. Please try again, or message us on Instagram.", 500)
+  }
+  // Sent after the response, so the applicant doesn't wait for it.
+  if (!staff) {
+    const link = new URL("/staff", request.url).href
+    after(() => notify(`New model signup: ${data.fullName}`, `${data.fullName} applied as a model.\n\nSee the details and photos: ${link}`))
   }
   return Response.json({ ok: true })
 }
