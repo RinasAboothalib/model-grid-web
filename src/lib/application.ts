@@ -1,0 +1,63 @@
+// Shared by the signup steps (browser) and the API route (server).
+
+export const PHOTO_COUNT = 4
+export const PHOTO_MAX_BYTES = 1_000_000
+export const DRESS_SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
+export const SHOOT_PREFERENCES = ["fashion", "commercial", "both"]
+
+export const EMPTY_APPLICATION = {
+  fullName: "",
+  phone: "",
+  instagram: "",
+  tiktok: "",
+  age: "",
+  guardianPhone: "",
+  height: "",
+  dressSize: "",
+  shootPreference: "",
+}
+
+export type Application = typeof EMPTY_APPLICATION
+export type Field = keyof Application
+
+export function readApplication(get: (key: Field) => string): Application {
+  const data = { ...EMPTY_APPLICATION }
+  for (const key of Object.keys(data) as Field[]) data[key] = get(key).trim().slice(0, 200)
+  if (Number(data.age) >= 18) data.guardianPhone = ""
+  return data
+}
+
+const isPhone = (v: string) => /^\+?[\d\s-]{9,18}$/.test(v)
+const inRange = (v: string, min: number, max: number) => /^\d+$/.test(v) && Number(v) >= min && Number(v) <= max
+
+export function fieldError(field: Field, data: Application): string {
+  const v = data[field].trim()
+  switch (field) {
+    case "fullName":
+      return v.length >= 2 ? "" : "Please enter your full name."
+    case "phone":
+      return isPhone(v) ? "" : "Please enter a phone or WhatsApp number."
+    case "instagram":
+      return v ? "" : "Please enter your Instagram handle."
+    case "tiktok":
+      return v ? "" : "Please add your TikTok link, or type “none”."
+    case "age":
+      return inRange(v, 5, 90) ? "" : "Please enter your age."
+    case "guardianPhone":
+      return Number(data.age) >= 18 || isPhone(v) ? "" : "Under 18s need a parent or guardian’s number."
+    case "height":
+      return inRange(v, 90, 230) ? "" : "Please enter your height in centimetres."
+    case "dressSize":
+      return DRESS_SIZES.includes(v) ? "" : "Please choose a dress size."
+    case "shootPreference":
+      return SHOOT_PREFERENCES.includes(v) ? "" : "Please choose one."
+  }
+}
+
+export function applicationError(data: Application) {
+  for (const key of Object.keys(data) as Field[]) {
+    const error = fieldError(key, data)
+    if (error) return error
+  }
+  return ""
+}

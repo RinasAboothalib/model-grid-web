@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { gsap } from "@/lib/motion"
 
 export type HeroPortraitItem = {
   id?: string
@@ -44,7 +45,6 @@ export interface HelixRibbonHeroProps {
   background?: string
   /** Type colour. */
   foreground?: string
-  autoPlay?: boolean
   onPortraitClick?: (item: HeroPortraitItem, rect?: DOMRect) => void
   onPinClick?: (item: HeroPinnedItem, rect?: DOMRect) => void
   className?: string
@@ -58,9 +58,9 @@ export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t)
 
 export const PHASE = {
-  bio: [0, 0.06],
-  split: [0.08, 0.36],
-  calmOut: [0.04, 0.2],
+  bio: [0, 0.45],
+  split: [0, 1],
+  calmOut: [0.1, 0.8],
 }
 
 export function headline(p: number) {
@@ -68,15 +68,6 @@ export function headline(p: number) {
   return { l1: t, l2: -t, gone: t >= 1 }
 }
 
-export const AUTO = { play: 10000, hold: 2400, rewind: 3400, rest: 1600 }
-export function autoProgress(ms: number) {
-  const cycle = AUTO.play + AUTO.hold + AUTO.rewind + AUTO.rest
-  const m = ((ms % cycle) + cycle) % cycle
-  if (m < AUTO.play) return easeSine(m / AUTO.play)
-  if (m < AUTO.play + AUTO.hold) return 1
-  if (m < AUTO.play + AUTO.hold + AUTO.rewind) return 1 - easeSine((m - AUTO.play - AUTO.hold) / AUTO.rewind)
-  return 0
-}
 // #endregion
 
 const CSS = [
@@ -109,7 +100,7 @@ const CSS = [
   ".hrh-root[data-ready=true] .hrh-pin-in{animation:hrh-pin-in .85s cubic-bezier(.16,1,.3,1) both}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:'Playfair Display',Georgia,serif;font-weight:700;line-height:1;letter-spacing:-0.015em;text-transform:uppercase;will-change:transform,opacity}",
-  ".hrh-line-cursive{font-family:'Dancing Script',cursive;font-weight:700;text-transform:none;letter-spacing:0.01em;line-height:0.96;padding-right:0.08em}",
+  ".hrh-line-cursive{font-style:italic;font-weight:600;text-transform:none;letter-spacing:0.01em;line-height:0.96;padding-right:0.08em}",
   ".hrh-ch{display:inline-block}",
   ".hrh-port{position:absolute;left:0;top:0;transform-style:preserve-3d;perspective:900px;will-change:transform,opacity}",
   ".hrh-port-card{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity}",
@@ -151,7 +142,7 @@ function prefersReduced() {
 
 export default function HelixRibbonHero({
   height = "100svh",
-  screens = 0,
+  screens = 0.8,
   greeting = "Model",
   name = "Grid",
   portrait,
@@ -167,7 +158,6 @@ export default function HelixRibbonHero({
   scrollHint = "",
   background = "#C8184F",
   foreground = "#F7F3EE",
-  autoPlay = false,
   onPortraitClick,
   onPinClick,
   className,
@@ -244,7 +234,7 @@ export default function HelixRibbonHero({
     const fontLoad = fonts
       ? Promise.all([
           fonts.load("700 100px 'Playfair Display'"),
-          fonts.load("700 100px 'Dancing Script'"),
+          fonts.load("italic 600 100px 'Playfair Display'"),
           fonts.load("600 14px 'Plus Jakarta Sans'"),
         ]).catch(() => undefined)
       : Promise.resolve()
@@ -339,7 +329,6 @@ export default function HelixRibbonHero({
     }
 
     let cur = 0
-    let goal = 0
 
     const draw = () => {
       const p = cur
@@ -397,7 +386,7 @@ export default function HelixRibbonHero({
 
       const pins = pinsRef.current ? (Array.from(pinsRef.current.children) as HTMLElement[]) : []
       if (pins.length > 0) {
-        const pinOut = easeInOut(seg(p, 0, 0.24))
+        const pinOut = easeInOut(seg(p, 0, 0.85))
         const pinAlpha = calm ? 1 - seg(p, PHASE.calmOut[0], PHASE.calmOut[1]) : 1 - pinOut
         const drift = [
           [-34, -22],
@@ -424,68 +413,11 @@ export default function HelixRibbonHero({
         })
       }
 
-      const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08)
+      const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.3)
       countEl.style.opacity = String(1 - cT)
       countEl.style.transform = "translate3d(" + px(-cT * 30) + ",0,0)"
 
     }
-
-    const target = () => {
-      const r = root.getBoundingClientRect()
-      const run = r.height - stage.offsetHeight
-      return run > 0 ? clamp01(-r.top / run) : 0
-    }
-
-    let auto = autoPlay && !reduced && target() < 0.002
-    let autoT0 = -1
-    const INTRO = 1400
-    const stop = () => {
-      if (!auto) return
-      auto = false
-      goal = target()
-    }
-
-    let raf = 0
-    let last = performance.now()
-    const start = last
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - last)
-      last = now
-      if (auto) {
-        if (now - start > INTRO) {
-          if (autoT0 < 0) autoT0 = now
-          goal = autoProgress(now - autoT0)
-        } else goal = 0
-      } else goal = target()
-
-      if (reduced) cur = goal
-      else {
-        const k = 1 - Math.exp(-dt / (auto ? 40 : 135))
-        cur += (goal - cur) * k
-        if (Math.abs(goal - cur) < 0.00004) cur = goal
-      }
-      draw()
-      raf = visible ? requestAnimationFrame(tick) : 0
-    }
-
-    let visible = true
-    const io = new IntersectionObserver((es) => {
-      visible = es[es.length - 1].isIntersecting
-      if (visible && !raf) {
-        last = performance.now()
-        raf = requestAnimationFrame(tick)
-      }
-    })
-    io.observe(root)
-
-    const onUser = () => stop()
-    const onScroll = () => {
-      if (auto && Math.abs(target() - 0) > 0.002) stop()
-    }
-    window.addEventListener("wheel", onUser, { passive: true })
-    window.addEventListener("touchstart", onUser, { passive: true })
-    window.addEventListener("keydown", onUser)
-    window.addEventListener("scroll", onScroll, { passive: true })
 
     let lastScrollY = window.scrollY
     let ticking = false
@@ -514,22 +446,27 @@ export default function HelixRibbonHero({
     const ro = new ResizeObserver(() => layout())
     ro.observe(stage)
     layout()
-    cur = auto ? 0 : target()
-    draw()
+
+    // GSAP eases the animation toward the scroll position; `scrub` is the catch-up time in seconds.
+    const proxy = { p: 0 }
+    const tween = gsap.to(proxy, {
+      p: 1,
+      ease: "none",
+      onUpdate: () => {
+        cur = proxy.p
+        draw()
+      },
+      scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: reduced ? true : 1 },
+    })
     root.setAttribute("data-ready", "true")
-    raf = requestAnimationFrame(tick)
 
     return () => {
-      cancelAnimationFrame(raf)
+      tween.scrollTrigger?.kill()
+      tween.kill()
       ro.disconnect()
-      io.disconnect()
-      window.removeEventListener("wheel", onUser)
-      window.removeEventListener("touchstart", onUser)
-      window.removeEventListener("keydown", onUser)
-      window.removeEventListener("scroll", onScroll)
       window.removeEventListener("scroll", onWindowScroll)
     }
-  }, [ready, reduced, autoPlay, greeting, name, portraitStack.length, onPinClick])
+  }, [ready, reduced, greeting, name, portraitStack.length, onPinClick])
 
   const letters = (text: string, delay0: number) =>
     Array.from(text).map((c, i) => (

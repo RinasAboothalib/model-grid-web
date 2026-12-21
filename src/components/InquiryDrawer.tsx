@@ -1,6 +1,7 @@
 import * as React from "react"
 import { CheckCircle2, X } from "lucide-react"
 import type { TalentEntry } from "@/data/roster"
+import ModelSignup from "@/components/ModelSignup"
 import { useSmoothScroll } from "@/lib/motion"
 
 export type InquiryMode = "brand" | "model"
@@ -25,6 +26,7 @@ export default function InquiryDrawer({
   const [details, setDetails] = React.useState("")
   const [error, setError] = React.useState("")
   const [submitted, setSubmitted] = React.useState(false)
+  const [sending, setSending] = React.useState(false)
   const { stopScroll, startScroll } = useSmoothScroll()
 
   React.useEffect(() => {
@@ -54,7 +56,7 @@ export default function InquiryDrawer({
 
   if (!open) return null
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmedName = name.trim()
     const trimmedContact = contact.trim()
@@ -69,15 +71,23 @@ export default function InquiryDrawer({
       return
     }
     if (!trimmedDetails) {
-      setError(
-        mode === "brand"
-          ? "Please share a quick note on your shoot dates or casting brief."
-          : "Please include your height, city, and portfolio or Instagram link.",
-      )
+      setError("Please share a quick note on your shoot dates or casting brief.")
       return
     }
     setError("")
-    setSubmitted(true)
+    setSending(true)
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmedName, contact: trimmedContact, details: trimmedDetails }),
+      })
+      if (res.ok) setSubmitted(true)
+      else setError((await res.json().catch(() => null))?.error ?? "Something went wrong. Please try again.")
+    } catch {
+      setError("No connection. Please try again.")
+    }
+    setSending(false)
   }
 
   return (
@@ -85,11 +95,12 @@ export default function InquiryDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Model Grid Casting & Applications"
-      className="fixed inset-0 z-50 flex justify-end bg-ink/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-3 backdrop-blur-sm sm:p-6"
       onClick={onClose}
     >
       <aside
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto bg-cream p-6 text-ink shadow-2xl md:p-10"
+        data-lenis-prevent
+        className="flex h-[min(760px,calc(100dvh-32px))] w-full max-w-lg rounded-3xl flex-col justify-between overflow-y-auto bg-cream p-6 text-ink shadow-2xl md:p-10"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
@@ -140,7 +151,7 @@ export default function InquiryDrawer({
             </button>
           </div>
 
-          {submitted ? (
+          {mode === "model" ? null : submitted ? (
             <div className="mt-10 border-t border-ink/10 pt-8">
               <div className="flex items-center gap-2.5 text-mag">
                 <CheckCircle2 className="h-5 w-5" />
@@ -150,9 +161,7 @@ export default function InquiryDrawer({
                 Thank you, {name.trim()}.
               </h3>
               <p className="mt-3 text-[15px] leading-relaxed text-char/85">
-                {mode === "brand"
-                  ? "Your casting brief is logged for our Colombo booking desk. For same-day shortlists, you can also send this brief straight to @modelgridlk on Instagram."
-                  : "Your talent note is logged with our scouting team. You can also message @modelgridlk directly with two natural-light portraits."}
+                Your casting brief has reached our Colombo booking desk. For same-day shortlists, you can also message @modelgridlk on Instagram.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
@@ -181,33 +190,23 @@ export default function InquiryDrawer({
             <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
               <div>
                 <h3 className="font-serif text-3xl font-semibold leading-tight">
-                  {mode === "brand" ? (
-                    <>
-                      Request a <em className="italic text-mag">shortlist</em>.
-                    </>
-                  ) : (
-                    <>
-                      Join the <em className="italic text-mag">grid</em>.
-                    </>
-                  )}
+                  Request a <em className="italic text-mag">shortlist</em>.
                 </h3>
                 <p className="mt-2 text-sm text-char/80">
-                  {mode === "brand"
-                    ? "Share your shoot mood, dates, and talent needs—we respond with vetted comp cards."
-                    : "No agency experience required. Tell us where you are based and share your portfolio or Instagram."}
+                  Share your shoot mood, dates, and talent needs—we respond with vetted comp cards.
                 </p>
               </div>
 
               <div>
                 <label htmlFor="mg-name" className="block text-xs font-semibold uppercase tracking-[0.12em] text-char/75">
-                  {mode === "brand" ? "Name & brand / production house" : "Full name"}
+                  Name &amp; brand / production house
                 </label>
                 <input
                   id="mg-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={mode === "brand" ? "e.g. Studio North · Colombo" : "e.g. Ayesha Perera"}
+                  placeholder="e.g. Studio North · Colombo"
                   className="mt-2 w-full rounded-lg border border-ink/20 bg-paper px-4 py-3 text-sm text-ink placeholder:text-char/45 focus:border-mag focus:outline-none"
                 />
               </div>
@@ -228,18 +227,14 @@ export default function InquiryDrawer({
 
               <div>
                 <label htmlFor="mg-details" className="block text-xs font-semibold uppercase tracking-[0.12em] text-char/75">
-                  {mode === "brand" ? "Brief, shoot dates & budget notes" : "City, height & portfolio link"}
+                  Brief, shoot dates &amp; budget notes
                 </label>
                 <textarea
                   id="mg-details"
                   rows={4}
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
-                  placeholder={
-                    mode === "brand"
-                      ? "Looking for 2 commercial models in Colombo for a half-day skincare shoot next Thursday..."
-                      : "Colombo · 5′6″ · instagram.com/..."
-                  }
+                  placeholder="Looking for 2 commercial models in Colombo for a half-day skincare shoot next Thursday..."
                   className="mt-2 w-full resize-none rounded-lg border border-ink/20 bg-paper px-4 py-3 text-sm text-ink placeholder:text-char/45 focus:border-mag focus:outline-none"
                 />
               </div>
@@ -252,13 +247,16 @@ export default function InquiryDrawer({
 
               <button
                 type="submit"
+                disabled={sending}
                 className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-mag px-6 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors duration-200 hover:bg-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-2"
               >
-                {mode === "brand" ? "Submit casting brief" : "Submit model application"}
+                {sending ? "Sending…" : "Submit casting brief"}
               </button>
             </form>
           )}
         </div>
+
+        {mode === "model" && <ModelSignup onClose={onClose} />}
 
         <p className="mt-8 border-t border-ink/10 pt-4 text-xs text-char/65">
           Colombo &amp; island-wide bookings · Direct desk{" "}

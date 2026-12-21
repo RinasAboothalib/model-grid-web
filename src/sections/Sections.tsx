@@ -114,27 +114,18 @@ const joinCards = [
     step: "01.",
     title: "Get discovered",
     line: "Build a professional comp card and join a roster that real brands browse when they cast. No experience required to start.",
-    image: ALL_ENTRIES[6].src, // p1.jpg
-    surface: "bg-[#2f2620] text-cream border border-cream/10",
-    shotBg: "#ffffff",
   },
   {
     id: "join-the-grid",
     step: "02.",
     title: "Get booked",
     line: "Paid commercial work on real productions — clear briefs, fair rates, and a team that has your back on set.",
-    image: ALL_ENTRIES[5].src, // p8.jpg
-    surface: "bg-mag text-paper border border-white/10",
-    shotBg: "#1b1b1b",
   },
   {
     id: "attention",
     step: "03.",
     title: "Grow your book",
     line: "Every shoot builds your portfolio and your profile. The more you work, the more you're seen.",
-    image: ALL_ENTRIES[10].src, // p10.jpg
-    surface: "bg-paper text-ink border border-ink/10",
-    shotBg: "#1b1b1b",
   },
 ]
 
@@ -207,7 +198,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
 
   const compSectionRef = React.useRef<HTMLElement | null>(null)
   const hireSectionRef = React.useRef<HTMLElement | null>(null)
-  const joinSectionRef = React.useRef<HTMLElement | null>(null)
   const ctaSectionRef = React.useRef<HTMLElement | null>(null)
 
   const featuredEntry = ALL_ENTRIES[0]
@@ -259,10 +249,8 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
     }
 
     const cleanHire = runSection(hireSectionRef.current)
-    const cleanJoin = runSection(joinSectionRef.current)
     return () => {
       cleanHire()
-      cleanJoin()
     }
   }, [reduced])
 
@@ -358,7 +346,6 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
 
       {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
       <section
-        ref={joinSectionRef}
         id="join"
         data-flow-stop="join"
         className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
@@ -388,40 +375,14 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
 
           <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
             {joinCards.map((card) => (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  data-service-card=""
-                  onClick={(e) => onOpenLightbox(card.id, e.currentTarget.getBoundingClientRect())}
-                  className={`group relative block h-[450px] w-full overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-2xl lg:h-[520px] lg:p-8 ${card.surface}`}
-                >
-                  <span className="flex items-start justify-between gap-4">
-                    <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
-                      <span className="mb-2 block text-xs font-sans font-semibold uppercase tracking-[0.16em] opacity-65 tabular-nums">
-                        {card.step}
-                      </span>
-                      {card.title}
-                    </span>
-                    <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </span>
-                  <span className="mt-3 block max-w-[34ch] text-sm leading-relaxed opacity-85">
-                    {card.line}
-                  </span>
-
-                  <span
-                    data-shot=""
-                    style={{ backgroundColor: card.shotBg }}
-                    className="absolute left-7 right-0 top-[53%] block h-[60%] overflow-hidden rounded-tl-2xl border-l border-t border-white/10 shadow-lg lg:left-8"
-                  >
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      referrerPolicy="no-referrer"
-                      draggable={false}
-                      className="h-full w-full object-contain p-2 transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-3"
-                    />
-                  </span>
-                </button>
+              <li key={card.id} className="border-t border-[var(--flow-border)] pt-6">
+                <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--flow-subtle)] tabular-nums">
+                  {card.step}
+                </span>
+                <h3 className="mt-2 font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
+                  {card.title}
+                </h3>
+                <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-[var(--flow-muted)]">{card.line}</p>
               </li>
             ))}
           </ul>
@@ -700,7 +661,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         <div className="mx-auto flex w-[min(1220px,100%-44px)] flex-col items-center justify-between gap-6 text-center text-sm md:flex-row md:text-left">
           <div className="order-2 flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium tracking-wide text-[var(--flow-subtle)] md:order-1 md:justify-start">
             <span>©2026 Model</span>
-            <span className="font-['Dancing_Script'] text-base font-bold text-[var(--flow-accent)]">
+            <span className="font-serif text-base font-semibold italic text-[var(--flow-accent)]">
               Grid
             </span>
             <span>All rights reserved.</span>
@@ -720,6 +681,11 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
           <span className="order-3 hidden text-xs uppercase tracking-[0.16em] text-[var(--flow-subtle)] md:block md:text-right">
             Colombo, Sri Lanka
           </span>
+        </div>
+        <div className="mt-8 text-center">
+          <a href="/staff" className="inline-block px-4 py-3 text-xs uppercase tracking-[0.16em] text-[var(--flow-subtle)] underline underline-offset-4">
+            Staff login
+          </a>
         </div>
       </footer>
     </>
