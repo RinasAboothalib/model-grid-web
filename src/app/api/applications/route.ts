@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import sharp from "sharp"
 import { PHOTO_COUNT, PHOTO_MAX_BYTES, applicationError, readApplication } from "@/lib/application"
+import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { allow } from "@/lib/server/rate-limit"
 import { deletePhoto, putPhoto } from "@/lib/server/s3"
@@ -8,8 +9,12 @@ import { deletePhoto, putPhoto } from "@/lib/server/s3"
 const fail = (error: string, status = 400) => Response.json({ error }, { status })
 
 export async function POST(request: Request) {
+  // Logged-in staff adding a model: approved straight away and not rate limited.
+  const staff = new URL(request.url).searchParams.has("staff")
+  if (staff && !(await isStaff().catch(() => false))) return fail("Please log in again.", 401)
+
   // Checked before the upload is read. 5 applications an hour per address.
-  const allowed = await allow("application", request.headers, 5, 3600).catch(() => null)
+  const allowed = staff || (await allow("application", request.headers, 5, 3600).catch(() => null))
   if (allowed === null) return fail("We couldn't save your application. Please try again later.", 500)
   if (!allowed) return fail("Too many tries. Please wait a while and try again.", 429)
 
@@ -43,9 +48,9 @@ export async function POST(request: Request) {
     const sql = db()
     await Promise.all(photos.map((bytes, i) => putPhoto(keys[i], bytes)))
     await sql.transaction([
-      sql`INSERT INTO applications (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference)
+      sql`INSERT INTO applications (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference, status)
           VALUES (${id}, ${data.fullName}, ${data.phone}, ${data.instagram}, ${data.tiktok}, ${Number(data.age)},
-                  ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference})`,
+                  ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference}, ${staff ? "approved" : "new"})`,
       ...photos.map(
         (bytes, i) => sql`INSERT INTO application_photos (application_id, position, s3_key, size_bytes)
                           VALUES (${id}, ${i + 1}, ${keys[i]}, ${bytes.length})`,

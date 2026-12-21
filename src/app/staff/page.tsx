@@ -147,6 +147,10 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           ))}
         </nav>
 
+        <Link href="/staff/add" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-mag px-6 text-sm font-semibold text-paper">
+          + Add model
+        </Link>
+
         {failed && <p className="mt-8 text-mag">Couldn’t load data. Check DATABASE_URL and run “npm run db:setup”.</p>}
         {!failed && rows.length === 0 && <p className="mt-8 text-char/70">Nothing here yet.</p>}
 

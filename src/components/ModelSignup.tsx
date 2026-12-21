@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   { field: "tiktok", title: "A link to your TikTok", hint: "No TikTok? Type “none”.", placeholder: "tiktok.com/@you", inputMode: "url" },
 ]
 
-export default function ModelSignup({ onClose }: { onClose: () => void }) {
+export default function ModelSignup({ onClose, staff }: { onClose: () => void; staff?: boolean }) {
   const [data, setData] = React.useState(EMPTY_APPLICATION)
   const [photos, setPhotos] = React.useState<{ file: File; url: string }[]>([])
   const [index, setIndex] = React.useState(0)
@@ -65,7 +65,7 @@ export default function ModelSignup({ onClose }: { onClose: () => void }) {
     Object.entries(data).forEach(([k, v]) => form.append(k, v))
     photos.forEach((p) => form.append("photos", p.file))
     try {
-      const res = await fetch("/api/applications", { method: "POST", body: form })
+      const res = await fetch(staff ? "/api/applications?staff" : "/api/applications", { method: "POST", body: form })
       if (res.ok) setDone(true)
       else setError((await res.json().catch(() => null))?.error ?? "Something went wrong. Please try again.")
     } catch {
@@ -91,8 +91,10 @@ export default function ModelSignup({ onClose }: { onClose: () => void }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         <CheckCircle2 className="h-12 w-12 text-mag" />
-        <h3 className="mt-4 font-serif text-3xl font-semibold">Thanks for your interest.</h3>
-        <p className="mt-3 max-w-[32ch] text-sm text-char/80">We have your details and will get back to you about shortlisting.</p>
+        <h3 className="mt-4 font-serif text-3xl font-semibold">{staff ? "Model added." : "Thanks for your interest."}</h3>
+        <p className="mt-3 max-w-[32ch] text-sm text-char/80">
+          {staff ? "They are now in Available to book." : "We have your details and will get back to you about shortlisting."}
+        </p>
         <button type="button" onClick={onClose} className="mt-8 min-h-[48px] rounded-full bg-mag px-10 text-sm font-semibold text-paper">
           Done
         </button>
@@ -203,13 +205,13 @@ export default function ModelSignup({ onClose }: { onClose: () => void }) {
             {error}
           </p>
         )}
-        {last && (
+        {last && !staff && (
           <p className="mb-2 text-xs text-char/65">
             By sending, you agree that Model Grid may store these details and photos to review your application.
           </p>
         )}
         <button type="submit" disabled={busy} className="min-h-[52px] w-full rounded-full bg-mag text-sm font-semibold uppercase tracking-[0.1em] text-paper disabled:opacity-60">
-          {busy ? "Please wait…" : last ? "Send application" : "Next"}
+          {busy ? "Please wait…" : last ? (staff ? "Add model" : "Send application") : "Next"}
         </button>
       </div>
     </form>
