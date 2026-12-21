@@ -27,12 +27,12 @@ const FLOW_STOPS: FlowStop[] = [
   },
   {
     id: "signup",
-    bg: "#F7F2EA",
-    fg: "#17120F",
-    muted: "rgba(36, 29, 24, 0.84)",
-    subtle: "rgba(36, 29, 24, 0.62)",
-    accent: "#C8184F",
-    border: "rgba(23, 18, 15, 0.22)",
+    bg: "#C8184F",
+    fg: "#F7F2EA",
+    muted: "rgba(247, 242, 234, 0.86)",
+    subtle: "rgba(247, 242, 234, 0.68)",
+    accent: "#F7F2EA",
+    border: "rgba(247, 242, 234, 0.30)",
     dotOpacity: 0,
   },
   {
@@ -145,9 +145,13 @@ export default function App() {
             { label: "For models", href: "#join" },
           ]}
           cta={{
-            label: "Book talent",
-            onClick: () => openInquiry("brand"),
+            label: "Sign up",
+            onClick: () => openInquiry("model"),
           }}
+          actions={[
+            { label: "Sign up as a model", onClick: () => openInquiry("model") },
+            { label: "Book talent", onClick: () => openInquiry("brand") },
+          ]}
           bio="Model Grid is a commercial model agency in Colombo — a curated network of faces for the campaigns, catalogues, launches and reels that keep local brands moving."
           background="#C8184F"
           foreground="#F7F2EA"

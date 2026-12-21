@@ -35,6 +35,8 @@ export interface HelixRibbonHeroProps {
   pinnedImages?: HeroPinnedItem[]
   brand?: string
   brandLogo?: string
+  /** Buttons shown under the intro on phones. */
+  actions?: { label: string; onClick: () => void }[]
   links?: { label: string; href: string }[]
   cta?: { label: string; href?: string; onClick?: () => void }
   /** Small label beside the headline. */
@@ -130,7 +132,9 @@ const CSS = [
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
   "@keyframes hrh-pin-in{from{opacity:0;transform:translate3d(0,18px,0) scale(.9)}to{opacity:1;transform:none}}",
   "@media (max-width:767px){.hrh-links{display:none}}",
-  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0{left:6%;top:14%}.hrh-pin-5{right:6%;top:14%}.hrh-pin-2{left:6%;top:auto;bottom:24%}.hrh-pin-7{right:6%;top:auto;bottom:24%}}",
+  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0,.hrh-pin-2{left:9%}.hrh-pin-5,.hrh-pin-7{right:9%}.hrh-pin-0,.hrh-pin-5{width:88px;top:13%}.hrh-pin-2,.hrh-pin-7{width:88px;top:auto;bottom:33%}}",
+  ".hrh-actions{display:none}",
+  "@media (max-width:767px){.hrh-pins{display:none}.hrh-root{height:auto !important}.hrh-bio{text-align:center;max-width:28em;margin:0 auto;font-size:14px;font-weight:400;opacity:.9}.hrh-foot{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.hrh-actions{display:grid;gap:10px}.hrh-actions button{min-height:50px;border-radius:999px;font:600 13px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(247,242,234,.55);background:transparent;color:inherit}.hrh-actions button:first-child{background:#F7F2EA;border-color:#F7F2EA;color:#C8184F}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade,.hrh-root[data-ready=true] .hrh-pin-in{animation:none}}",
 ].join("\n")
 
@@ -151,6 +155,7 @@ export default function HelixRibbonHero({
   pinnedImages = [],
   brand = "Model Grid",
   brandLogo,
+  actions = [],
   links = [],
   cta = { label: "Book talent" },
   count = "",
@@ -680,6 +685,13 @@ export default function HelixRibbonHero({
 
         <div ref={footRef} className="hrh-foot">
           <p className="hrh-bio hrh-fade">{bio}</p>
+          <div className="hrh-actions hrh-fade">
+            {actions.map((a) => (
+              <button key={a.label} type="button" onClick={a.onClick}>
+                {a.label}
+              </button>
+            ))}
+          </div>
           {scrollHint ? <span className="hrh-hint hrh-fade">{scrollHint}</span> : null}
         </div>
 

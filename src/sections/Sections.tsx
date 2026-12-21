@@ -211,7 +211,8 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
   React.useEffect(() => {
     if (reduced) return
     const runSection = (root: HTMLElement | null) => {
-      if (!root) return () => undefined
+      // The drop-in would be clipped by the phone swipe row.
+      if (!root || window.matchMedia("(max-width: 767px)").matches) return () => undefined
       const ctx = gsap.context(() => {
         const cards = gsap.utils.toArray<HTMLElement>("[data-service-card]", root)
         const rotations = [-7, 4, 8]
@@ -300,7 +301,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
   return (
     <>
       {/* Editorial marquee band — borderless flow */}
-      <div className="mg-marquee-wrap overflow-hidden py-5 text-[var(--flow-fg)]">
+      <div className="mg-marquee-wrap hidden md:block overflow-hidden py-5 text-[var(--flow-fg)]">
         <div className="mg-marquee-track items-center gap-8 text-xs font-semibold uppercase tracking-[0.2em]">
           {[0, 1].map((loop) => (
             <div key={loop} className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={loop === 1}>
@@ -324,7 +325,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         id="signup"
         data-flow-stop="signup"
         aria-labelledby="signup-title"
-        className="py-20 text-center text-[var(--flow-fg)] md:py-28"
+        className="flex min-h-[100svh] flex-col justify-center py-14 text-center md:min-h-0 text-[var(--flow-fg)] md:py-28"
       >
         <div className="mx-auto w-[min(820px,100%-44px)]">
           <Eyebrow>New faces wanted</Eyebrow>
@@ -337,7 +338,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
           <button
             type="button"
             onClick={() => onOpenInquiry("model")}
-            className="mt-9 inline-flex min-h-[48px] items-center rounded-full bg-mag px-8 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors duration-200 hover:bg-deep"
+            className="mt-9 inline-flex min-h-[48px] items-center rounded-full bg-paper px-8 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mag transition-colors duration-200 hover:bg-cream"
           >
             Sign up as a model
           </button>
@@ -348,12 +349,11 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       <section
         id="join"
         data-flow-stop="join"
-        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
+        className="overflow-clip py-14 text-[var(--flow-fg)] md:py-32"
       >
         <div className="mx-auto w-[min(1220px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <Eyebrow>For models</Eyebrow>
               <RevealHeadline
                 lines={[
                   <>
@@ -362,24 +362,12 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 ]}
               />
             </div>
-            <RevealBlock delay={120}>
-              <button
-                type="button"
-                onClick={() => onOpenInquiry("model")}
-                className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--flow-border)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-[var(--flow-fg)] transition-colors duration-200 hover:bg-[var(--flow-fg)] hover:text-[var(--flow-bg)] whitespace-nowrap shrink-0"
-              >
-                Apply as talent
-              </button>
-            </RevealBlock>
           </div>
 
-          <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
+          <ul className="mt-8 grid gap-6 md:mt-14 md:grid-cols-3 lg:gap-8">
             {joinCards.map((card) => (
               <li key={card.id} className="border-t border-[var(--flow-border)] pt-6">
-                <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--flow-subtle)] tabular-nums">
-                  {card.step}
-                </span>
-                <h3 className="mt-2 font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
+                <h3 className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
                   {card.title}
                 </h3>
                 <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-[var(--flow-muted)]">{card.line}</p>
@@ -394,7 +382,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         id="roster"
         data-flow-stop="roster"
         aria-labelledby="roster-title"
-        className="relative overflow-clip py-20 text-[var(--flow-fg)] md:py-28"
+        className="relative overflow-clip py-14 text-[var(--flow-fg)] md:py-28"
       >
         <div aria-hidden="true" className="mg-dot-layer" />
         <div className="relative z-10 mx-auto w-[min(1320px,100%-44px)]">
@@ -460,7 +448,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
       <section
         ref={compSectionRef}
         data-flow-stop="comp"
-        className="py-24 text-[var(--flow-fg)] md:py-32"
+        className="py-14 text-[var(--flow-fg)] md:py-32"
       >
         <div className="mx-auto grid w-[min(1220px,100%-44px)] items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div data-comp-card="">
@@ -470,7 +458,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 onOpenLightbox(featuredEntry.id, e.currentTarget.getBoundingClientRect())
               }
               aria-label="Inspect Anjana Heenatigala full comp card"
-              className="group mx-auto block w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#d6bea2] text-left shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-4 lg:mx-0"
+              className="group mx-auto block w-full max-w-[300px] md:max-w-[440px] overflow-hidden rounded-[26px] bg-[#d6bea2] text-left shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] hover:-rotate-1 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-4 lg:mx-0"
             >
               <EditorialImage
                 src={FEATURED_COMPCARD_IMAGE}
@@ -543,7 +531,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         ref={hireSectionRef}
         id="hire"
         data-flow-stop="hire"
-        className="overflow-clip py-24 text-[var(--flow-fg)] md:py-32"
+        className="overflow-clip py-14 text-[var(--flow-fg)] md:py-32"
       >
         <div className="mx-auto w-[min(1220px,100%-44px)]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -568,14 +556,14 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
             </RevealBlock>
           </div>
 
-          <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
+          <ul className="-mx-[22px] mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[22px] pb-4 md:mx-0 md:mt-14 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:gap-8">
             {hireCards.map((card) => (
-              <li key={card.id}>
+              <li key={card.id} className="w-[82%] shrink-0 snap-center md:w-auto">
                 <button
                   type="button"
                   data-service-card=""
                   onClick={(e) => onOpenLightbox(card.id, e.currentTarget.getBoundingClientRect())}
-                  className={`group relative block h-[450px] w-full overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl lg:h-[520px] lg:p-8 ${card.surface}`}
+                  className={`group relative block h-[440px] w-full md:h-[450px] overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl lg:h-[520px] lg:p-8 ${card.surface}`}
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
@@ -593,7 +581,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                   <span
                     data-shot=""
                     style={{ backgroundColor: card.shotBg }}
-                    className="absolute left-7 right-0 top-[53%] block h-[60%] overflow-hidden rounded-tl-2xl border-l border-t border-ink/10 shadow-lg lg:left-8"
+                    className="absolute left-7 right-0 top-[62%] block h-[60%] md:top-[53%] overflow-hidden rounded-tl-2xl border-l border-t border-ink/10 shadow-lg lg:left-8"
                   >
                     <img
                       src={card.image}
@@ -615,7 +603,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
         ref={ctaSectionRef}
         id="contact"
         data-flow-stop="contact"
-        className="overflow-clip py-24 text-center text-[var(--flow-fg)] md:py-32"
+        className="overflow-clip py-14 text-center text-[var(--flow-fg)] md:py-32"
       >
         <div className="mx-auto w-[min(1100px,100%-44px)]">
           <RevealBlock>
