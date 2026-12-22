@@ -200,7 +200,7 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
         const group = models.slice(n * 4, n * 4 + 4)
         return {
           id: `file-${n + 1}`,
-          name: `Model File ${n + 1}`,
+          name: group.map((m) => m.name.replace(" ", "\u00a0")).join(", "),
           group,
           sheets: group.map((m): FolderSheet => ({ id: m.id, image: m.photos[0], alt: m.name, title: m.name, detail: `${m.heightCm} cm` })),
         }

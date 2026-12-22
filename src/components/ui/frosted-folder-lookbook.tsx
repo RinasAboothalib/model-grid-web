@@ -299,8 +299,7 @@ const CSS =
   ".ffl-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(255,255,255,.52),rgba(255,255,255,.14) 46%,transparent 70%)}" +
   ".ffl-face{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:8%;padding:44% 8.5% 8% 7.5%}" +
   ".ffl-meta{min-width:0;display:flex;flex-direction:column;gap:4px}" +
-  ".ffl-title{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:var(--ffl-t);font-weight:600;letter-spacing:-.015em;line-height:1.12;color:#17120f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-  ".ffl-count{margin:0;font-size:var(--ffl-s);font-weight:500;letter-spacing:.02em;line-height:1.2;color:rgba(23,18,15,.65);font-variant-numeric:tabular-nums}" +
+  ".ffl-title{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:var(--ffl-t);font-weight:600;letter-spacing:-.015em;line-height:1.2;color:#17120f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}" +
   ".ffl-logo{height:var(--ffl-l);width:auto;flex:none;object-fit:contain;opacity:.92;pointer-events:none}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:27%;bottom:0;border-radius:14px 0 0 14px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.88),rgba(232,235,241,.72) 45%,rgba(255,255,255,.84));box-shadow:inset 1px 0 0 rgba(255,255,255,.95),-6px 0 18px -8px rgba(255,255,255,.28)}" +
   ".ffl-pclip{position:absolute;left:5.2%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}" +
@@ -607,8 +606,7 @@ export function FrostedFolderLookbook({
     "--ffl-lx": "50%",
     "--ffl-ly": "38%",
     "--ffl-fl": "0",
-    "--ffl-t": Math.max(17, Math.min(24, fw * 0.068)).toFixed(1) + "px",
-    "--ffl-s": Math.max(11, Math.min(13, fw * 0.036)).toFixed(1) + "px",
+    "--ffl-t": Math.max(15, Math.min(20, fw * 0.058)).toFixed(1) + "px",
     "--ffl-l": Math.max(26, Math.min(38, fh * 0.115)).toFixed(1) + "px",
     "--ffl-m": Math.max(6, Math.round(pw * 0.044)) + "px",
     "--ffl-c": Math.max(11, Math.min(14, pw * 0.065)).toFixed(1) + "px",
@@ -739,7 +737,6 @@ export function FrostedFolderLookbook({
               <div ref={faceRef} className="ffl-face">
                 <div className="ffl-meta">
                   <h3 className="ffl-title">{title}</h3>
-                  <p className="ffl-count">{n} {n === 1 ? "model" : "models"}</p>
                 </div>
                 {logoSrc ? (
                   <img
