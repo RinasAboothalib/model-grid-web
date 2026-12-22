@@ -34,6 +34,14 @@ export async function setApplicationStatus(form: FormData) {
   revalidatePath("/staff")
 }
 
+/** Past work shown in the model's public file, one job per line. */
+export async function setModelWork(form: FormData) {
+  if (!(await isStaff())) redirect("/staff")
+  const work = String(form.get("work") ?? "").replace(/\r/g, "").trim().slice(0, 2000)
+  await db()`UPDATE applications SET work = ${work}, updated_at = now() WHERE id = ${String(form.get("id"))}`
+  revalidatePath("/staff")
+}
+
 export async function setBookingStatus(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
   await db()`UPDATE booking_requests SET status = ${String(form.get("status"))}, updated_at = now() WHERE id = ${String(form.get("id"))}`

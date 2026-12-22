@@ -36,6 +36,8 @@ export interface TalentEntry {
   credits: string
 }
 
+export type BookingTalent = Pick<TalentEntry, "talentName" | "title">
+
 export const BRAND_LOGO = logoImg.src
 export const BRAND_LOGO_DARK = logoDarkImg.src
 export const HERO_PORTRAIT = p3Img.src

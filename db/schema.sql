@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS applications (
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
 
+-- Past jobs shown in the public lookbook, one per line. Staff fill this in.
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS work text NOT NULL DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS applications_status_created ON applications (status, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS application_photos (

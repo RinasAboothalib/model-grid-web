@@ -24,6 +24,8 @@ export type FolderSheet = {
 export type FrostedFolderLookbookProps = {
   /** Folder name shown on the front pocket. */
   title?: string
+  /** What the button calls it: "Open lookbook". */
+  noun?: string
   /** Transparent dark-ink Model Grid logo shown on the front pocket. */
   logoSrc?: string
   logoAlt?: string
@@ -305,6 +307,7 @@ const STYLE = CSS.replace("NOISE_URL", NOISE)
 
 export function FrostedFolderLookbook({
   title = "Agency Brief",
+  noun = "lookbook",
   logoSrc = "",
   logoAlt = "Model Grid",
   sheets = [],
@@ -691,6 +694,7 @@ export function FrostedFolderLookbook({
                       alt={sh.alt ?? sh.title}
                       referrerPolicy="no-referrer"
                       draggable={false}
+                      loading="lazy"
                       style={{
                         objectFit: sh.isGraphicCard ? "contain" : "cover",
                         objectPosition: sh.isGraphicCard ? "50% 50%" : "50% 20%",
@@ -831,7 +835,7 @@ export function FrostedFolderLookbook({
           toggle()
         }}
       >
-        {open ? "Close lookbook" : "Open lookbook"}
+        {open ? "Close" : "Open"} {noun}
       </button>
     </div>
   )

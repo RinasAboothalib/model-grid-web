@@ -28,6 +28,6 @@ export async function deletePhoto(key: string) {
 }
 
 /** Temporary link, so the bucket itself stays private. */
-export async function photoUrl(key: string) {
-  return getSignedUrl(client(), new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 600 })
+export async function photoUrl(key: string, seconds = 600) {
+  return getSignedUrl(client(), new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: seconds })
 }

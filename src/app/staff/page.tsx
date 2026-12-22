@@ -3,7 +3,7 @@ import Link from "next/link"
 import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { photoUrl } from "@/lib/server/s3"
-import { login, logout, setApplicationStatus, setBookingStatus } from "./actions"
+import { login, logout, setApplicationStatus, setBookingStatus, setModelWork } from "./actions"
 
 export const metadata: Metadata = { title: "Staff | Model Grid", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
@@ -206,6 +206,24 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                       </a>
                     ))}
                   </div>
+                  {row.status === "approved" && (
+                    <form action={setModelWork} className="mt-4">
+                      <input type="hidden" name="id" value={row.id} />
+                      <label htmlFor={`work-${row.id}`} className="text-sm font-semibold">
+                        Past work (public, one job per line)
+                      </label>
+                      <textarea
+                        id={`work-${row.id}`}
+                        name="work"
+                        rows={4}
+                        maxLength={2000}
+                        defaultValue={row.work ?? ""}
+                        className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base"
+                      />
+                      <button className="mt-2 min-h-[44px] rounded-full border border-ink/20 bg-paper px-5 text-sm font-semibold">Save past work</button>
+                      {row.age < 18 && <p className="mt-2 text-sm text-char/70">Under 18, so not shown on the website.</p>}
+                    </form>
+                  )}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {row.status === "new" && <StatusButton action={setApplicationStatus} id={row.id} status="contacted" label="Mark contacted" />}
                     {row.status !== "approved" && <StatusButton action={setApplicationStatus} id={row.id} status="approved" label="Approve" primary />}

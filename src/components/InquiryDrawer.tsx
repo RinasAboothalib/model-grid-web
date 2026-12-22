@@ -1,6 +1,6 @@
 import * as React from "react"
 import { CheckCircle2, X } from "lucide-react"
-import type { TalentEntry } from "@/data/roster"
+import type { BookingTalent } from "@/data/roster"
 import ModelSignup from "@/components/ModelSignup"
 import { useSmoothScroll } from "@/lib/motion"
 
@@ -9,7 +9,7 @@ export type InquiryMode = "brand" | "model"
 interface InquiryDrawerProps {
   open: boolean
   mode: InquiryMode
-  preselectedTalent?: TalentEntry | null
+  preselectedTalent?: BookingTalent | null
   onModeChange: (mode: InquiryMode) => void
   onClose: () => void
 }

@@ -9,10 +9,11 @@ import {
   BRAND_LOGO,
   HERO_PINNED_IMAGES,
   HERO_PORTRAIT,
-  type TalentEntry,
+  type BookingTalent,
 } from "@/data/roster"
 import { SmoothScrollProvider, useScrollColorFlow, type FlowStop } from "@/lib/motion"
 import Sections from "@/sections/Sections"
+import type { PublicModel } from "@/lib/server/models"
 
 const FLOW_STOPS: FlowStop[] = [
   {
@@ -97,7 +98,7 @@ const FLOW_STOPS: FlowStop[] = [
   },
 ]
 
-export default function App() {
+export default function App({ models }: { models: PublicModel[] }) {
   const mainRef = React.useRef<HTMLElement | null>(null)
   const [lightboxState, setLightboxState] = React.useState<{
     id: string | null
@@ -105,7 +106,7 @@ export default function App() {
   }>({ id: null })
   const [inquiryOpen, setInquiryOpen] = React.useState(false)
   const [inquiryMode, setInquiryMode] = React.useState<InquiryMode>("brand")
-  const [preselectedTalent, setPreselectedTalent] = React.useState<TalentEntry | null>(null)
+  const [preselectedTalent, setPreselectedTalent] = React.useState<BookingTalent | null>(null)
 
   useScrollColorFlow(mainRef, FLOW_STOPS)
 
@@ -113,7 +114,7 @@ export default function App() {
     setLightboxState({ id, rect })
   }, [])
 
-  const openInquiry = React.useCallback((mode: InquiryMode, talent?: TalentEntry) => {
+  const openInquiry = React.useCallback((mode: InquiryMode, talent?: BookingTalent) => {
     setLightboxState({ id: null })
     setInquiryMode(mode)
     setPreselectedTalent(talent ?? null)
@@ -153,12 +154,13 @@ export default function App() {
             { label: "Sign up as a model", onClick: () => openInquiry("model") },
             { label: "Book talent", onClick: () => openInquiry("brand") },
           ]}
-          bio="Model Grid is a commercial model agency in Colombo — a curated network of faces for the campaigns, catalogues, launches and reels that keep local brands moving."
+          bio="Colombo's commercial model agency — the right faces for your campaigns, catalogues and reels."
           background="#C8184F"
           foreground="#F7F2EA"
         />
 
         <Sections
+          models={models}
           onOpenLightbox={openLightbox}
           onOpenInquiry={openInquiry}
         />

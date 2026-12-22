@@ -8,8 +8,9 @@ import {
   BRAND_LOGO,
   BRAND_LOGO_DARK,
   FEATURED_COMPCARD_IMAGE,
-  type TalentEntry,
+  type BookingTalent,
 } from "@/data/roster"
+import type { PublicModel } from "@/lib/server/models"
 import { gsap, ScrollTrigger, useReducedMotion, useReveal } from "@/lib/motion"
 
 const IG = "https://www.instagram.com/modelgridlk/"
@@ -128,15 +129,15 @@ const MARQUEE_ITEMS = [
 ]
 
 interface SectionsProps {
+  models: PublicModel[]
   onOpenLightbox: (id: string, rect?: DOMRect) => void
-  onOpenInquiry: (mode: InquiryMode, talent?: TalentEntry) => void
+  onOpenInquiry: (mode: InquiryMode, talent?: BookingTalent) => void
 }
 
-const LOOKBOOK_DOSSIERS: Array<{
-  id: string
-  name: string
-  sheets: FolderSheet[]
-}> = [
+type Dossier = { id: string; name: string; sheets: FolderSheet[]; model?: PublicModel }
+
+/** Shown until there is an approved model. */
+const LOOKBOOK_DOSSIERS: Dossier[] = [
   {
     id: "agency",
     name: "Agency Brief",
@@ -181,9 +182,54 @@ const LOOKBOOK_DOSSIERS: Array<{
   },
 ]
 
-export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProps) {
+function ModelFile({ model, onBook }: { model: PublicModel; onBook: () => void }) {
+  return (
+    <article className="mx-auto mt-4 max-w-3xl rounded-2xl bg-paper p-6 text-ink shadow-xl md:p-9">
+      <h3 className="font-serif text-3xl font-semibold">{model.name}</h3>
+      <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-ink/15 pt-5 md:grid-cols-3">
+        {[
+          ["Height", `${model.heightCm} cm`],
+          ["Dress size", model.dressSize],
+          ["Shoots", model.shoots],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-char/70">{label}</dt>
+            <dd className="mt-1 font-serif text-lg font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {model.work.length > 0 && (
+        <div className="mt-5 border-t border-ink/15 pt-5">
+          <h4 className="text-xs text-char/70">Past work</h4>
+          <ul className="mt-2 divide-y divide-ink/10">
+            {model.work.map((line, i) => (
+              <li key={i} className="break-words py-2 text-[15px]">{line}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <button type="button" onClick={onBook} className="mt-6 min-h-[44px] rounded-full bg-mag px-6 text-sm font-semibold text-paper hover:bg-deep">
+        Book {model.name}
+      </button>
+    </article>
+  )
+}
+
+export default function Sections({ models, onOpenLightbox, onOpenInquiry }: SectionsProps) {
   const reduced = useReducedMotion()
   const [openBookId, setOpenBookId] = React.useState<string | null>(null)
+  const dossiers = React.useMemo<Dossier[]>(
+    () =>
+      models.length === 0
+        ? LOOKBOOK_DOSSIERS
+        : models.map((model) => ({
+            id: model.id,
+            name: model.name,
+            model,
+            sheets: model.photos.map((image, i) => ({ image, alt: `${model.name}, photo ${i + 1}`, title: model.name, code: `0${i + 1}` })),
+          })),
+    [models],
+  )
 
   const compSectionRef = React.useRef<HTMLElement | null>(null)
   const hireSectionRef = React.useRef<HTMLElement | null>(null)
@@ -400,7 +446,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
             aria-label="Agency lookbook folders"
             className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6 lg:gap-6"
           >
-            {LOOKBOOK_DOSSIERS.map((dossier) => {
+            {dossiers.map((dossier) => {
               const isOpen = openBookId === dossier.id
               const hasOpen = openBookId !== null
               const spanClass = isOpen
@@ -412,6 +458,7 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                 <div key={dossier.id} className={spanClass}>
                   <FrostedFolderLookbook
                     title={dossier.name}
+                    noun={dossier.model ? "file" : undefined}
                     logoSrc={BRAND_LOGO_DARK}
                     logoAlt="Model Grid"
                     sheets={dossier.sheets}
@@ -422,8 +469,15 @@ export default function Sections({ onOpenLightbox, onOpenInquiry }: SectionsProp
                     height={isOpen ? "clamp(520px, 72svh, 740px)" : "440px"}
                     onSheetClick={(sheet, _idx, rect) => {
                       if (sheet.id) onOpenLightbox(sheet.id, rect)
+                      else window.open(sheet.image, "_blank", "noopener")
                     }}
                   />
+                  {isOpen && dossier.model && (
+                    <ModelFile
+                      model={dossier.model}
+                      onBook={() => onOpenInquiry("brand", { talentName: dossier.name, title: "Model Grid lookbook" })}
+                    />
+                  )}
                 </div>
               )
             })}

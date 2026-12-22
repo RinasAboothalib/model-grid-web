@@ -207,7 +207,7 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
         )}
         {last && !staff && (
           <p className="mb-2 text-xs text-char/65">
-            By sending, you agree that Model Grid may store these details and photos to review your application.
+            By sending, you agree that Model Grid may store these details and photos to review your application and, if you’re approved and 18 or over, show your first name, photos, sizes and past work on this website.
           </p>
         )}
         <button type="submit" disabled={busy} className="min-h-[52px] w-full rounded-full bg-mag text-sm font-semibold uppercase tracking-[0.1em] text-paper disabled:opacity-60">
