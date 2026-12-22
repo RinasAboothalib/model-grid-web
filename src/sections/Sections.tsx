@@ -134,81 +134,55 @@ interface SectionsProps {
   onOpenInquiry: (mode: InquiryMode, talent?: BookingTalent) => void
 }
 
-type Dossier = { id: string; name: string; sheets: FolderSheet[]; model?: PublicModel }
-
-/** Shown until there is an approved model. */
-const LOOKBOOK_DOSSIERS: Dossier[] = [
-  {
-    id: "agency",
-    name: "Agency Brief",
-    sheets: [ALL_ENTRIES[6], ALL_ENTRIES[4], ALL_ENTRIES[7], ALL_ENTRIES[8]].map((entry, i) => ({
-      id: entry.id,
-      image: entry.src,
-      alt: entry.talentName,
-      code: `0${i + 1}`,
-      title: entry.title,
-      detail: `${entry.category} · ${entry.location}`,
-      isGraphicCard: entry.isGraphicCard,
-      surfaceBg: entry.surfaceBg,
-    })),
-  },
-  {
-    id: "talent",
-    name: "Talent & Reels",
-    sheets: [ALL_ENTRIES[0], ALL_ENTRIES[1], ALL_ENTRIES[5], ALL_ENTRIES[9]].map((entry, i) => ({
-      id: entry.id,
-      image: entry.src,
-      alt: entry.talentName,
-      code: `0${i + 1}`,
-      title: entry.title,
-      detail: `${entry.category} · ${entry.location}`,
-      isGraphicCard: entry.isGraphicCard,
-      surfaceBg: entry.surfaceBg,
-    })),
-  },
-  {
-    id: "stories",
-    name: "Brand Stories",
-    sheets: [ALL_ENTRIES[2], ALL_ENTRIES[3], ALL_ENTRIES[10], ALL_ENTRIES[11]].map((entry, i) => ({
-      id: entry.id,
-      image: entry.src,
-      alt: entry.talentName,
-      code: `0${i + 1}`,
-      title: entry.title,
-      detail: `${entry.category} · ${entry.location}`,
-      isGraphicCard: entry.isGraphicCard,
-      surfaceBg: entry.surfaceBg,
-    })),
-  },
-]
-
+/** The written page of a model's case file. */
 function ModelFile({ model, onBook }: { model: PublicModel; onBook: () => void }) {
   return (
-    <article className="mx-auto mt-4 max-w-3xl rounded-2xl bg-paper p-6 text-ink shadow-xl md:p-9">
-      <h3 className="font-serif text-3xl font-semibold">{model.name}</h3>
-      <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-ink/15 pt-5 md:grid-cols-3">
+    <article
+      data-lenis-prevent
+      className="relative overflow-y-auto [scrollbar-width:thin] rounded-md bg-[#f6efdf] p-4 font-mono text-[13px] leading-snug text-ink shadow-xl lg:p-6"
+    >
+      <div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
+        <div className="min-w-0">
+          <p className="font-bold">MODEL FILE</p>
+          <h3 className="mt-2 break-words font-serif text-2xl lg:text-3xl font-semibold leading-none">{model.name}</h3>
+          <p className="mt-3 inline-block -rotate-6 rounded border-2 border-mag px-2 py-0.5 text-sm font-bold uppercase text-mag">
+            {model.id.startsWith("sample-") ? "Sample" : "Approved"}
+          </p>
+        </div>
+        <img src={model.photos[0]} alt="" className="h-28 w-[88px] shrink-0 rotate-3 border-4 border-paper object-cover object-[50%_20%] shadow-md" />
+      </div>
+      <dl className="mt-3">
         {[
           ["Height", `${model.heightCm} cm`],
           ["Dress size", model.dressSize],
           ["Shoots", model.shoots],
         ].map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs text-char/70">{label}</dt>
-            <dd className="mt-1 font-serif text-lg font-medium">{value}</dd>
+          <div key={label} className="flex justify-between gap-4 border-b border-dashed border-ink/30 py-1.5">
+            <dt className="text-char">{label}</dt>
+            <dd className="text-right font-bold">{value}</dd>
           </div>
         ))}
       </dl>
       {model.work.length > 0 && (
-        <div className="mt-5 border-t border-ink/15 pt-5">
-          <h4 className="text-xs text-char/70">Past work</h4>
-          <ul className="mt-2 divide-y divide-ink/10">
+        <>
+          <h4 className="mt-3 font-bold">Past work</h4>
+          <ol className="mt-1 list-inside list-decimal">
             {model.work.map((line, i) => (
-              <li key={i} className="break-words py-2 text-[15px]">{line}</li>
+              <li key={i} className="break-words py-0.5">{line}</li>
             ))}
-          </ul>
+          </ol>
+        </>
+      )}
+      {model.photos.length > 1 && (
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {model.photos.map((src, i) => (
+            <a key={src} href={src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${model.name}, photo ${i + 1}`}>
+              <img src={src} alt="" loading="lazy" className="aspect-square w-full border-2 border-paper object-cover object-[50%_20%] shadow" />
+            </a>
+          ))}
         </div>
       )}
-      <button type="button" onClick={onBook} className="mt-6 min-h-[44px] rounded-full bg-mag px-6 text-sm font-semibold text-paper hover:bg-deep">
+      <button type="button" onClick={onBook} className="mt-4 min-h-[44px] rounded-full bg-mag px-6 font-sans text-sm font-semibold text-paper hover:bg-deep">
         Book {model.name}
       </button>
     </article>
@@ -218,16 +192,19 @@ function ModelFile({ model, onBook }: { model: PublicModel; onBook: () => void }
 export default function Sections({ models, onOpenLightbox, onOpenInquiry }: SectionsProps) {
   const reduced = useReducedMotion()
   const [openBookId, setOpenBookId] = React.useState<string | null>(null)
-  const dossiers = React.useMemo<Dossier[]>(
+  const [activeModel, setActiveModel] = React.useState(0)
+  // Four models to a folder; clicking a photo puts that model's details on the page.
+  const folders = React.useMemo(
     () =>
-      models.length === 0
-        ? LOOKBOOK_DOSSIERS
-        : models.map((model) => ({
-            id: model.id,
-            name: model.name,
-            model,
-            sheets: model.photos.map((image, i) => ({ image, alt: `${model.name}, photo ${i + 1}`, title: model.name, code: `0${i + 1}` })),
-          })),
+      Array.from({ length: Math.ceil(models.length / 4) }, (_, n) => {
+        const group = models.slice(n * 4, n * 4 + 4)
+        return {
+          id: `file-${n + 1}`,
+          name: `Model File ${n + 1}`,
+          group,
+          sheets: group.map((m): FolderSheet => ({ id: m.id, image: m.photos[0], alt: m.name, title: m.name, detail: `${m.heightCm} cm` })),
+        }
+      }),
     [models],
   )
 
@@ -426,7 +403,7 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
                 id="roster-title"
                 className="editorial-display text-[var(--flow-fg)]"
               >
-                Faces &amp; stories for every{" "}
+                Faces for every{" "}
                 <em className="italic font-semibold text-[var(--flow-accent)]">brief</em>.
               </h2>
             </div>
@@ -443,11 +420,24 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
 
           <div
             role="region"
-            aria-label="Agency lookbook folders"
+            aria-label="Model files"
             className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6 lg:gap-6"
           >
-            {dossiers.map((dossier) => {
-              const isOpen = openBookId === dossier.id
+            {folders.length === 0 && (
+              <div className="flex min-h-[440px] flex-col items-center justify-center rounded-2xl border border-[var(--flow-border)] px-6 text-center md:col-span-6">
+                <p className="font-serif text-2xl font-semibold">Our models’ files are on the way.</p>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry("model")}
+                  className="mt-6 min-h-[44px] rounded-full bg-mag px-6 text-sm font-semibold text-paper hover:bg-deep"
+                >
+                  Sign up as a model
+                </button>
+              </div>
+            )}
+            {folders.map(({ id, name, group, sheets }) => {
+              const isOpen = openBookId === id
+              const model = group[isOpen ? activeModel : 0]
               const hasOpen = openBookId !== null
               const spanClass = isOpen
                 ? "md:col-span-6 md:order-first"
@@ -455,29 +445,31 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
                   ? "md:col-span-3"
                   : "md:col-span-2"
               return (
-                <div key={dossier.id} className={spanClass}>
+                <div key={id} className={spanClass}>
                   <FrostedFolderLookbook
-                    title={dossier.name}
-                    noun={dossier.model ? "file" : undefined}
+                    title={name}
+                    noun="file"
                     logoSrc={BRAND_LOGO_DARK}
                     logoAlt="Model Grid"
-                    sheets={dossier.sheets}
+                    sheets={sheets}
                     open={isOpen}
-                    onOpenChange={(nextOpen) => setOpenBookId(nextOpen ? dossier.id : null)}
+                    onOpenChange={(nextOpen) => {
+                      setActiveModel(0)
+                      setOpenBookId(nextOpen ? id : null)
+                    }}
                     paper="#fffdf9"
                     background="transparent"
-                    height={isOpen ? "clamp(520px, 72svh, 740px)" : "440px"}
-                    onSheetClick={(sheet, _idx, rect) => {
-                      if (sheet.id) onOpenLightbox(sheet.id, rect)
-                      else window.open(sheet.image, "_blank", "noopener")
-                    }}
+                    height={isOpen ? "max(440px, min(max(80svh, 600px), 80vw, 780px))" : "min(440px, 100vw)"}
+                    page={
+                      <ModelFile
+                        key={model.id}
+                        model={model}
+                        onBook={() => onOpenInquiry("brand", { talentName: model.name, title: "Model Grid lookbook" })}
+                      />
+                    }
+                    activeSheet={isOpen ? activeModel : undefined}
+                    onSheetClick={(_sheet, i) => setActiveModel(i)}
                   />
-                  {isOpen && dossier.model && (
-                    <ModelFile
-                      model={dossier.model}
-                      onBook={() => onOpenInquiry("brand", { talentName: dossier.name, title: "Model Grid lookbook" })}
-                    />
-                  )}
                 </div>
               )
             })}

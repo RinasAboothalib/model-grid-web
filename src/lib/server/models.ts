@@ -5,6 +5,17 @@ export type PublicModel = { id: string; name: string; heightCm: number; dressSiz
 
 const SHOOTS: Record<string, string> = { fashion: "Fashion", commercial: "Commercial", both: "Fashion & commercial" }
 
+/** Placeholders shown only while no real model is approved. */
+const SAMPLES: PublicModel[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `sample-${i + 1}`,
+  name: `Sample ${i + 1}`,
+  heightCm: 164 + ((i * 5) % 17),
+  dressSize: ["S", "M", "XS", "L"][i % 4],
+  shoots: Object.values(SHOOTS)[i % 3],
+  work: ["Sample catalogue shoot", "Sample campaign", "Sample brand reel"].slice(0, 1 + (i % 3)),
+  photos: [1, 2, 3, 4].map((n) => `/assets/sample/${(i % 4) + 1}-${n}.svg`),
+}))
+
 /** Approved adults for the public lookbook. First name only; contact details, age and socials never leave the server. */
 export async function getApprovedModels(): Promise<PublicModel[]> {
   try {
@@ -13,6 +24,7 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
       SELECT a.*, ARRAY(SELECT s3_key FROM application_photos p WHERE p.application_id = a.id ORDER BY position) AS keys
       FROM applications a WHERE status = 'approved' AND age >= 18
       ORDER BY created_at DESC LIMIT 12`
+    if (rows.length === 0) return SAMPLES
     return await Promise.all(
       rows.map(async (row) => ({
         id: row.id,
@@ -27,6 +39,6 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
     )
   } catch (error) {
     console.error("Lookbook: could not load models", error)
-    return [] // the page falls back to the built-in folders
+    return [] // the lookbook shows its empty message
   }
 }

@@ -31,6 +31,8 @@ export type FrostedFolderLookbookProps = {
   logoAlt?: string
   /** The sheets inside; the first four are used. */
   sheets?: FolderSheet[]
+  /** Written page: lies on the open cover beside the prints, or under them on narrow screens. */
+  page?: React.ReactNode
   /** Sheet paper mat colour. */
   paper?: string
   /** Stage / table colour (defaults transparent so section backdrop shows through). */
@@ -41,6 +43,8 @@ export type FrostedFolderLookbookProps = {
   /** Automatically opens once when scrolled into view (when not reduced motion). */
   autoOpenInView?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Index of the print whose details are on the page. */
+  activeSheet?: number
   onSheetClick?: (sheet: FolderSheet, index: number, rect?: DOMRect) => void
   height?: string
   className?: string
@@ -77,8 +81,9 @@ const STACK = [
 
 const SPREAD_R = [-3, 1.6, -1.4, 2.8]
 
-function layoutFor(W: number, H: number, n: number) {
-  const compact = W < 700
+function layoutFor(W: number, H: number, n: number, paged: boolean) {
+  const compact = W < (paged ? 620 : 700)
+  const book = paged && !compact
   const g = compact ? 16 : W < 1100 ? 40 : 56
   const vp = compact ? 16 : 24
   const cy = (H - vp - HINT_H) / 2
@@ -88,12 +93,14 @@ function layoutFor(W: number, H: number, n: number) {
     Math.round(
       compact
         ? Math.min(areaH / 1.12, (W - g * 2) / 1.06 / ASPECT)
-        : Math.min(areaH / 1.24, H * 0.7, (W / 2 - g) / 1.2 / ASPECT),
+        : book
+          ? Math.min(areaH / 1.06, (W / 2 - 16) / ASPECT)
+          : Math.min(areaH / 1.24, H * 0.7, (W / 2 - g) / 1.2 / ASPECT),
     ),
   )
   const fw = Math.round(fh * ASPECT)
   const closed = { x: W / 2 - fw / 2, y: cy - fh / 2 }
-  const cols = compact ? 2 : Math.max(1, n)
+  const cols = compact || book ? 2 : Math.max(1, n)
   const rows = Math.ceil(Math.max(1, n) / cols)
   const gap = Math.max(12, Math.round(fw * 0.055))
   const turn = Math.sin(((compact ? 1.5 : 3) * Math.PI) / 180) * (PRINT_RATIO / 2)
@@ -101,7 +108,7 @@ function layoutFor(W: number, H: number, n: number) {
     Math.min(
       (W - g * 2 - gap * (cols - 1)) / (cols + turn * 2),
       fw * 0.68,
-      compact ? (fh * 1.06 - gap * (rows - 1)) / rows / PRINT_RATIO : fw,
+      compact || book ? (fh * (book ? 0.94 : 1.06) - gap * (rows - 1)) / rows / PRINT_RATIO : fw,
     ),
   )
   const ph = Math.round(pw * PRINT_RATIO)
@@ -112,7 +119,7 @@ function layoutFor(W: number, H: number, n: number) {
     const r = Math.floor(i / cols)
     const inRow = Math.min(cols, n - r * cols)
     cards.push({
-      x: W / 2 + (c - (inRow - 1) / 2) * (pw + gap),
+      x: W / 2 + (book ? fw * 0.46 : 0) + (c - (inRow - 1) / 2) * (pw + gap),
       y: cy + (r - (rows - 1) / 2) * (ph + gap),
       r: compact ? SPREAD_R[i % 4] * 0.5 : SPREAD_R[i % 4],
     })
@@ -298,10 +305,15 @@ const CSS =
   ".ffl-spine{position:absolute;z-index:4;left:0;top:27%;bottom:0;border-radius:14px 0 0 14px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.88),rgba(232,235,241,.72) 45%,rgba(255,255,255,.84));box-shadow:inset 1px 0 0 rgba(255,255,255,.95),-6px 0 18px -8px rgba(255,255,255,.28)}" +
   ".ffl-pclip{position:absolute;left:5.2%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}" +
   ".ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}" +
+  ".ffl-open .ffl-sheet-btn[aria-pressed=true] .ffl-in{outline:3px solid #c8184f;outline-offset:2px}" +
+  ".ffl-page{position:absolute;z-index:5;left:-88%;width:85%;display:flex;align-items:center;pointer-events:none;animation:ffl-page-in .45s ease-out .75s both}" +
+  ".ffl-page>*{width:100%;min-height:var(--ffl-pmin);max-height:100%;pointer-events:auto;cursor:auto}" +
+  ".ffl-page-below{position:relative;margin-top:-8px;animation:ffl-page-in .45s ease-out .5s both}" +
+  "@keyframes ffl-page-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" +
   ".ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;min-height:40px;display:inline-flex;align-items:center;gap:.65em;padding:0 18px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;color:#f7f2ea;font:inherit;font-size:11px;font-weight:600;line-height:1;letter-spacing:.16em;text-transform:uppercase;border-radius:999px;transition:color .2s,border-color .2s,background-color .2s}" +
   ".ffl-hint:hover{background:#ffffff;color:#17120f;border-color:#ffffff}" +
   ".ffl-hint:focus-visible{outline:2px solid #ffffff;outline-offset:2px}" +
-  "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint,.ffl-photo img{transition:none}.ffl-open .ffl-sheet-btn:hover .ffl-in{transform:none}.ffl-open .ffl-sheet-btn:hover .ffl-photo img{transform:none}}"
+  "@media (prefers-reduced-motion:reduce){.ffl-page,.ffl-page-below{animation:none}.ffl-in,.ffl-hint,.ffl-photo img{transition:none}.ffl-open .ffl-sheet-btn:hover .ffl-in{transform:none}.ffl-open .ffl-sheet-btn:hover .ffl-photo img{transform:none}}"
 
 const STYLE = CSS.replace("NOISE_URL", NOISE)
 
@@ -311,12 +323,14 @@ export function FrostedFolderLookbook({
   logoSrc = "",
   logoAlt = "Model Grid",
   sheets = [],
+  page,
   paper = "#fffdf9",
   background = "transparent",
   defaultOpen = false,
   open: controlledOpen,
   autoOpenInView = false,
   onOpenChange,
+  activeSheet,
   onSheetClick,
   height = "clamp(540px, 76svh, 760px)",
   className,
@@ -324,6 +338,7 @@ export function FrostedFolderLookbook({
   const initialOpen = controlledOpen !== undefined ? controlledOpen : defaultOpen
   const list = React.useMemo(() => sheets.slice(0, 4), [sheets])
   const n = list.length
+  const paged = Boolean(page)
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const backClipId = uid + "-bclip"
   const frontClipId = uid + "-fclip"
@@ -476,7 +491,7 @@ export function FrostedFolderLookbook({
     const ro = new ResizeObserver((entries) => {
       const r = entries[0].contentRect
       if (r.width < 10 || r.height < 10) return
-      const lay = layoutFor(r.width, r.height, n)
+      const lay = layoutFor(r.width, r.height, n, paged)
       m.current.L = lay
       if (m.current.S.prints.length !== n) m.current.S = restState(n, m.current.open)
       setL(lay)
@@ -488,7 +503,7 @@ export function FrostedFolderLookbook({
       cancelAnimationFrame(m.current.raf)
       m.current.raf = 0
     }
-  }, [n, kick, autoOpenInView])
+  }, [n, paged, kick, autoOpenInView])
 
   React.useLayoutEffect(() => {
     paint()
@@ -503,7 +518,7 @@ export function FrostedFolderLookbook({
       setOpen(to)
       kick()
       const root = rootRef.current
-      if (root && s.L && s.L.compact) {
+      if (root && s.L && (to || s.L.compact)) {
         window.setTimeout(() => root.scrollIntoView({ behavior: "smooth", block: "start" }), 120)
       }
     },
@@ -603,6 +618,7 @@ export function FrostedFolderLookbook({
   const bcW = L ? L.bcW : 60
 
   return (
+    <>
     <div
       ref={rootRef}
       className={"ffl-root" + (open ? " ffl-open" : "") + (className ? " " + className : "")}
@@ -637,7 +653,7 @@ export function FrostedFolderLookbook({
           onPointerEnter={onHover(1)}
           onPointerLeave={onHover(0)}
           onClick={(e) => {
-            if (!(e.target as HTMLElement).closest(".ffl-sheet")) toggle()
+            if (!(e.target as HTMLElement).closest(".ffl-sheet,.ffl-page")) toggle()
           }}
         >
           {/* Back frosted white glass shell with top-right raised folder tab */}
@@ -677,6 +693,7 @@ export function FrostedFolderLookbook({
                 className="ffl-sheet-btn"
                 tabIndex={open ? 0 : -1}
                 aria-hidden={!open}
+                aria-pressed={activeSheet === undefined ? undefined : activeSheet === i}
                 aria-label={open ? `Inspect ${sh.title}` : undefined}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -722,7 +739,7 @@ export function FrostedFolderLookbook({
               <div ref={faceRef} className="ffl-face">
                 <div className="ffl-meta">
                   <h3 className="ffl-title">{title}</h3>
-                  <p className="ffl-count">{list.length} items</p>
+                  <p className="ffl-count">{n} {n === 1 ? "model" : "models"}</p>
                 </div>
                 {logoSrc ? (
                   <img
@@ -774,6 +791,16 @@ export function FrostedFolderLookbook({
               />
             </svg>
           </div>
+
+          {open && page && L && !L.compact ? (
+            // The page may stand taller than a small folder, but stays clear of the button.
+            <div
+              className="ffl-page"
+              style={{ top: fh / 2 - L.cy + 12, height: L.cy * 2 - 24, "--ffl-pmin": Math.round(fh * 0.94) + "px" } as React.CSSProperties}
+            >
+              {page}
+            </div>
+          ) : null}
 
           <div className="ffl-spine" style={{ width: SPINE * 100 + "%" }} aria-hidden="true" />
 
@@ -838,6 +865,8 @@ export function FrostedFolderLookbook({
         {open ? "Close" : "Open"} {noun}
       </button>
     </div>
+    {open && page && L && L.compact ? <div className="ffl-page-below">{page}</div> : null}
+    </>
   )
 }
 
