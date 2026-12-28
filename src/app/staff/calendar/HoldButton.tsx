@@ -42,7 +42,7 @@ export default function HoldButton({ label, onHeld }: { label: string; onHeld: (
       onKeyUp={(e) => key(e.key) && stop()}
       // Screen readers click without pressing, so they get asked instead.
       onClick={(e) => e.detail === 0 && window.confirm(`${label}?`) && onHeld()}
-      className="relative min-h-[48px] w-full touch-none select-none overflow-hidden rounded-full border border-mag font-semibold text-mag"
+      className="relative min-h-[48px] w-full touch-none select-none overflow-hidden rounded-xl border border-mag font-medium text-mag"
     >
       <span
         aria-hidden="true"

@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto"
 import { after } from "next/server"
-import sharp from "sharp"
 import { PHOTO_COUNT, PHOTO_MAX_BYTES, applicationError, readApplication } from "@/lib/application"
+import { parseLinks } from "@/lib/social"
 import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
+import { toWebp } from "@/lib/server/photo"
 import { notify } from "@/lib/server/notify"
 import { allow } from "@/lib/server/rate-limit"
 import { deletePhoto, putPhoto } from "@/lib/server/s3"
@@ -33,13 +34,7 @@ export async function POST(request: Request) {
   const photos: Uint8Array[] = []
   for (const file of files) {
     if (file.size > PHOTO_MAX_BYTES) return fail("One of the photos is too large.")
-    // Re-encoding also rejects non-images and strips location data.
-    const webp = await sharp(await file.arrayBuffer(), { limitInputPixels: 30_000_000 })
-      .rotate()
-      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toBuffer()
-      .catch(() => null)
+    const webp = await toWebp(file)
     if (!webp) return fail("Photos must be images.")
     photos.push(webp)
   }
@@ -53,6 +48,7 @@ export async function POST(request: Request) {
       sql`INSERT INTO applications (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference, status)
           VALUES (${id}, ${data.fullName}, ${data.phone}, ${data.instagram}, ${data.tiktok}, ${Number(data.age)},
                   ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference}, ${staff ? "approved" : "new"})`,
+      ...parseLinks(data.links).links.map((url) => sql`INSERT INTO social_links (application_id, url) VALUES (${id}, ${url})`),
       ...photos.map(
         (bytes, i) => sql`INSERT INTO application_photos (application_id, position, s3_key, size_bytes)
                           VALUES (${id}, ${i + 1}, ${keys[i]}, ${bytes.length})`,

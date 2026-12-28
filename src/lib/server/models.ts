@@ -1,8 +1,8 @@
-import { instagramUrl, tiktokUrl } from "../social"
+import { socialLinks } from "../social"
 import { db } from "./db"
 import { photoUrl } from "./s3"
 
-export type PublicModel = { category: string; id: string; name: string; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[]; instagram: string; tiktok: string }
+export type PublicModel = { category: string; id: string; name: string; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[]; links: { label: string; href: string }[] }
 
 const SHOOTS: Record<string, string> = { fashion: "Fashion", commercial: "Commercial", both: "Fashion & commercial" }
 
@@ -17,8 +17,7 @@ const SAMPLES: PublicModel[] = Array.from({ length: 12 }, (_, i) => ({
   work: ["Sample catalogue shoot", "Sample campaign", "Sample brand reel"].slice(0, 1 + (i % 3)),
   photos: [1, 2, 3, 4].map((n) => `/assets/sample/${(i % 4) + 1}-${n}.svg`),
   // Samples point at the agency's own account, never a stranger's.
-  instagram: "https://www.instagram.com/modelgridlk/",
-  tiktok: "",
+  links: socialLinks("modelgridlk", "", []),
 }))
 
 /** Approved adults for the public lookbook. First name only; social links are public, contact details and age never leave the server. */
@@ -26,7 +25,8 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
   try {
     // shortcut: newest 200 across both folders, add paging when the roster outgrows it
     const rows = await db()`
-      SELECT a.*, ARRAY(SELECT s3_key FROM application_photos p WHERE p.application_id = a.id ORDER BY position) AS keys
+      SELECT a.*, ARRAY(SELECT s3_key FROM application_photos p WHERE p.application_id = a.id ORDER BY position) AS keys,
+             ARRAY(SELECT url FROM social_links l WHERE l.application_id = a.id ORDER BY url) AS links
       FROM applications a WHERE status = 'approved' AND age >= 18
       ORDER BY created_at DESC LIMIT 200`
     if (rows.length === 0) return SAMPLES
@@ -37,8 +37,7 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
         name: row.full_name.trim().split(/\s+/)[0],
         heightCm: row.height_cm,
         dressSize: row.dress_size,
-        instagram: instagramUrl(row.instagram),
-        tiktok: tiktokUrl(row.tiktok),
+        links: socialLinks(row.instagram, row.tiktok, row.links),
         shoots: SHOOTS[row.shoot_preference],
         work: String(row.work ?? "").split("\n").map((line) => line.trim()).filter(Boolean),
         // Long enough for a tab left open; the bucket stays private.

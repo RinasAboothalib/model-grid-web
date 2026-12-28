@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic"
 
 type Row = Record<string, any>
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ model?: string }> }) {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ model?: string; book?: string }> }) {
   if (!(await isStaff())) redirect("/staff")
   const params = await searchParams
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" })
@@ -42,18 +42,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <Shell active="calendar">
-        <h1 className="text-3xl font-semibold">Shoot calendar</h1>
-
+    <Shell active="calendar" title="Shoot calendar">
         {failed && <p className="mt-6 text-mag">Couldn’t load the calendar. Check DATABASE_URL and run “npm run db:setup”.</p>}
         {!failed && models.length === 0 && <p className="mt-6 text-char/70">No approved models yet. Approve or add a model first.</p>}
 
         {!failed && models.length > 0 && (
-          <div className="mt-4 grid items-start gap-3 xl:grid-cols-[13rem_minmax(0,1fr)]">
+          <div className="grid items-start gap-3 xl:grid-cols-[13rem_minmax(0,1fr)]">
             <ModelList models={models as React.ComponentProps<typeof ModelList>["models"]} selected={selected?.id ?? ""} />
 
             <ShootCalendar
-              key={selected?.id ?? "all"}
+              key={`${selected?.id ?? "all"}-${params.book ?? ""}`}
+              startBooking={params.book === "1"}
               shoots={shoots}
               models={models.map((m) => ({ id: m.id, name: m.full_name, photo: m.photo }))}
               selected={selected?.id ?? ""}

@@ -13,3 +13,43 @@ export function tiktokUrl(value: string) {
     return ""
   }
 }
+
+export const MAX_LINKS = 8
+
+const SITES: [RegExp, string][] = [
+  [/(^|\.)instagram\.com$/, "Instagram"],
+  [/(^|\.)tiktok\.com$/, "TikTok"],
+  [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"],
+  [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"],
+  [/(^|\.)(x\.com|twitter\.com)$/, "X"],
+  [/(^|\.)snapchat\.com$/, "Snapchat"],
+  [/(^|\.)linkedin\.com$/, "LinkedIn"],
+  [/(^|\.)(threads\.net|threads\.com)$/, "Threads"],
+  [/(^|\.)pinterest\.com$/, "Pinterest"],
+]
+
+/** Any web link, one per line. Lines that aren't links come back in `bad`. */
+export function parseLinks(text: string) {
+  const links: string[] = []
+  const bad: string[] = []
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    try {
+      const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(line) ? line : `https://${line}`)
+      if (!/^https?:$/.test(url.protocol) || !/\.[a-z]{2,}$/i.test(url.hostname) || url.username || url.href.length > 300) throw 0
+      if (!links.includes(url.href)) links.push(url.href)
+    } catch {
+      bad.push(line)
+    }
+  }
+  return { links, bad }
+}
+
+/** Everything a person can be found on, named and ready to show. */
+export function socialLinks(instagram: string, tiktok: string, urls: string[]) {
+  return [instagramUrl(instagram), tiktokUrl(tiktok), ...parseLinks(urls.join("\n")).links]
+    .filter((href, i, all) => href && all.indexOf(href) === i)
+    .map((href) => {
+      const host = new URL(href).hostname.replace(/^www\./, "")
+      return { href, label: SITES.find(([site]) => site.test(host))?.[1] ?? host }
+    })
+}

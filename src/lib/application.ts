@@ -1,3 +1,5 @@
+import { MAX_LINKS, parseLinks } from "./social"
+
 // Shared by the signup steps (browser) and the API route (server).
 
 export const PHOTO_COUNT = 4
@@ -15,6 +17,7 @@ export const EMPTY_APPLICATION = {
   height: "",
   dressSize: "",
   shootPreference: "",
+  links: "",
 }
 
 export type Application = typeof EMPTY_APPLICATION
@@ -22,7 +25,7 @@ export type Field = keyof Application
 
 export function readApplication(get: (key: Field) => string): Application {
   const data = { ...EMPTY_APPLICATION }
-  for (const key of Object.keys(data) as Field[]) data[key] = get(key).trim().slice(0, 200)
+  for (const key of Object.keys(data) as Field[]) data[key] = get(key).trim().slice(0, key === "links" ? 2500 : 200)
   if (Number(data.age) >= 18) data.guardianPhone = ""
   return data
 }
@@ -51,6 +54,11 @@ export function fieldError(field: Field, data: Application): string {
       return DRESS_SIZES.includes(v) ? "" : "Please choose a dress size."
     case "shootPreference":
       return SHOOT_PREFERENCES.includes(v) ? "" : "Please choose one."
+    case "links": {
+      const { links, bad } = parseLinks(v)
+      if (bad.length) return `“${bad[0].slice(0, 60)}” isn’t a link. Paste the full address, like facebook.com/you.`
+      return links.length <= MAX_LINKS ? "" : `Please add up to ${MAX_LINKS} links.`
+    }
   }
 }
 

@@ -24,6 +24,7 @@ const NAMES: Record<Field | "photos", string> = {
   dressSize: "Dress size",
   shootPreference: "Shoots",
   tiktok: "TikTok",
+  links: "Other links",
 }
 
 const STEPS: Step[] = [
@@ -37,6 +38,7 @@ const STEPS: Step[] = [
   { field: "dressSize", title: "Your dress size?", options: DRESS_SIZES },
   { field: "shootPreference", title: "What would you like to shoot?", options: SHOOT_PREFERENCES },
   { field: "tiktok", title: "A link to your TikTok", hint: "No TikTok? Type “none”.", placeholder: "tiktok.com/@you", inputMode: "url" },
+  { field: "links", title: "Any other social links?", hint: "Facebook, YouTube, X, Snapchat, anything. One per line, or leave it empty.", placeholder: "facebook.com/you\nyoutube.com/@you", inputMode: "url" },
 ]
 
 export default function ModelSignup({ onClose, staff }: { onClose: () => void; staff?: boolean }) {
@@ -210,6 +212,17 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
               </button>
             ))}
           </div>
+        ) : step.field === "links" ? (
+          <textarea
+            id="mg-step"
+            autoFocus
+            rows={4}
+            inputMode="url"
+            value={data.links}
+            placeholder={step.placeholder}
+            onChange={(e) => set("links", e.target.value)}
+            className="mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+          />
         ) : (
           <input
             id="mg-step"

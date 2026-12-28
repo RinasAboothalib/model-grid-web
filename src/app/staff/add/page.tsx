@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"
 export default async function AddModelPage() {
   if (!(await isStaff())) redirect("/staff")
   return (
-    <Shell active="add">
+    <Shell active="add" title="Add a model">
       <div className="mx-auto flex w-full max-w-lg flex-col">
         <AddModel />
       </div>

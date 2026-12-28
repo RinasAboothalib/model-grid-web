@@ -26,17 +26,11 @@ function ModelFile({ model, onBook, onPreview }: { model: PublicModel; onBook: (
         </button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 font-sans">
-        {[
-          ["Instagram", model.instagram],
-          ["TikTok", model.tiktok],
-        ].map(
-          ([label, href]) =>
-            href && (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-paper">
-                {label}
-              </a>
-            ),
-        )}
+        {model.links.map(({ label, href }) => (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-[44px] items-center rounded-full border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-paper">
+            {label}
+          </a>
+        ))}
       </div>
       <dl className="mt-3">
         {[

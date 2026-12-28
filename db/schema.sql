@@ -34,6 +34,13 @@ CREATE TABLE IF NOT EXISTS application_photos (
   UNIQUE (application_id, position)
 );
 
+-- Extra social links; Instagram and TikTok stay on applications because every applicant answers them.
+CREATE TABLE IF NOT EXISTS social_links (
+  application_id uuid NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
+  url            text NOT NULL,
+  PRIMARY KEY (application_id, url)
+);
+
 CREATE TABLE IF NOT EXISTS booking_requests (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name       text NOT NULL,

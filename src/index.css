@@ -216,18 +216,113 @@ body {
 .staff * { font-family: inherit; }
 
 /* FullCalendar, restyled for the dashboard. */
-.staff .fc { --fc-border-color: rgba(18,18,18,.07); --fc-today-bg-color: rgba(200,24,79,.06); --fc-now-indicator-color: #c8184f; --fc-page-bg-color: #fff; }
+.staff .fc { --fc-border-color: rgba(18,18,18,.07); --fc-today-bg-color: rgba(200,24,79,.06); --fc-now-indicator-color: #c8184f; --fc-page-bg-color: #F4F4F4; }
 .staff .fc .fc-toolbar { flex-wrap: wrap; gap: 8px; }
-.staff .fc .fc-toolbar-title { display: inline; margin-right: 12px; font-size: 1.35rem; font-weight: 700; vertical-align: middle; }
+.staff .fc .fc-toolbar-title { display: inline; margin-right: 12px; font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; vertical-align: middle; }
 .staff .fc .fc-toolbar-chunk > .fc-button-group, .staff .fc .fc-toolbar-chunk > .fc-button { vertical-align: middle; }
-.staff .fc .fc-button { border: 0; border-radius: 999px !important; margin-left: 4px; padding: 8px 16px; background: rgba(255,255,255,.55); color: #121212; font-weight: 600; box-shadow: none; }
-.staff .fc .fc-button-primary:not(:disabled).fc-button-active, .staff .fc .fc-button-primary:not(:disabled):active { background: #C8184F; color: #F7F2EA; }
+.staff .fc .fc-button { border: 1px solid rgba(255,255,255,.9); border-radius: 10px !important; margin-left: 4px; padding: 8px 14px; background: linear-gradient(#fff, #F1F1F2); color: #121212; font-weight: 500; box-shadow: none; }
+.staff .fc .fc-button-primary:not(:disabled).fc-button-active, .staff .fc .fc-button-primary:not(:disabled):active { border-color: #17120F; background: linear-gradient(#37302C, #17120F); color: #F7F2EA; }
 .staff .fc .fc-button:disabled { opacity: .5; }
-.staff .fc .fc-view-harness { overflow: hidden; border-radius: 20px; background: #fff; }
+.staff .fc .fc-view-harness { overflow: hidden; border-radius: 14px; background: #F4F4F4; }
 .staff .fc .fc-scrollgrid { border: 0; }
-.staff .fc .fc-col-header-cell { padding: 8px 0; font-weight: 600; }
+.staff .fc .fc-col-header-cell { padding: 8px 0; font-weight: 400; }
 .staff .fc .fc-timegrid-slot { height: 2.4em; }
-.staff .fc .fc-timegrid-axis, .staff .fc .fc-timegrid-slot-label { color: rgba(18,18,18,.45); font-size: .75rem; }
-.staff .fc .fc-event { cursor: pointer; border: 0; border-radius: 12px; padding: 4px 6px; background: #F6D7E0; box-shadow: none; }
-.staff .fc .fc-event.influencer { background: #E9DFD0; }
-.staff .fc .fc-event-main, .staff .fc .fc-event-time, .staff .fc .fc-event-title { color: #17120F; font-weight: 600; }
+.staff .fc .fc-timegrid-axis, .staff .fc .fc-timegrid-slot-label { color: rgba(18,18,18,.65); font-size: .75rem; }
+.staff .fc .fc-event { cursor: pointer; border: 0; border-radius: 8px; border-left: 3px solid #C8184F; padding: 4px 6px; background: #F0D3DB; box-shadow: none; }
+.staff .fc .fc-event.influencer { border-left-color: #17120F; background: #DAD9D5; }
+.staff .fc .fc-event-main, .staff .fc .fc-event-time, .staff .fc .fc-event-title { color: #17120F; font-weight: 500; }
+
+/* Dashboard: grey canvas, soft panels, one accent. Only things floating over content get a shadow. */
+.staff { min-height: 100vh; background: linear-gradient(160deg, #E3E3E4, #D5D5D7); }
+.staff .st-panel { background: linear-gradient(180deg, rgba(255,255,255,.56), rgba(255,255,255,.34)); border: 1px solid rgba(255,255,255,.55); }
+.staff .st-float { background: #F4F4F4; box-shadow: 0 24px 64px rgba(23,18,15,.25); }
+.staff * { scrollbar-width: thin; scrollbar-color: rgba(23,18,15,.25) transparent; }
+
+/* "+ New": the page blurs and the cards rise one after another, then lift on hover. */
+.quick-actions, .quick-actions::backdrop { transition: opacity .3s, backdrop-filter .3s, display .3s allow-discrete, overlay .3s allow-discrete; opacity: 0; }
+.quick-actions::backdrop { background: rgba(213,213,215,.45); backdrop-filter: blur(0); }
+.quick-actions:popover-open, .quick-actions:popover-open::backdrop { opacity: 1; }
+.quick-actions:popover-open::backdrop { backdrop-filter: blur(14px); }
+.quick-card { background: #fff; box-shadow: 0 10px 30px rgba(23,18,15,.12); transition: transform .25s, box-shadow .25s; }
+.quick-card:hover, .quick-card:focus-visible { transform: translateY(-8px); box-shadow: 0 24px 48px rgba(23,18,15,.2); }
+@starting-style {
+  .quick-actions:popover-open, .quick-actions:popover-open::backdrop { opacity: 0; }
+  .quick-actions:popover-open::backdrop { backdrop-filter: blur(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-actions:popover-open .quick-card { animation: staff-rise .45s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 60ms) backwards; }
+  .staff main .st-panel { animation: staff-rise .4s cubic-bezier(.2,.8,.2,1) backwards; }
+}
+@keyframes staff-rise { from { opacity: 0; transform: translateY(16px); } }
+.staff .st-float::backdrop { backdrop-filter: blur(10px); }
+
+.staff .st-btn, .staff .st-btn-dark, .staff .st-btn-red { border: 1px solid rgba(255,255,255,.9); background: linear-gradient(#fff, #F1F1F2); box-shadow: 0 1px 3px rgba(23,18,15,.12); transition: transform .15s, box-shadow .15s; }
+.staff .st-btn-dark { border-color: #17120F; background: linear-gradient(#37302C, #17120F); }
+.staff .st-btn-red { border-color: #A1123F; background: linear-gradient(#D42A60, #B8154A); }
+.staff .st-btn:hover, .staff .st-btn-dark:hover, .staff .st-btn-red:hover { box-shadow: 0 6px 16px rgba(23,18,15,.18); transform: translateY(-1px); }
+.staff .st-btn:active, .staff .st-btn-dark:active, .staff .st-btn-red:active { transform: none; box-shadow: none; }
+/* The body is red for the public site; it showed as a hairline beside the dashboard. */
+body:has(.staff) { background: #D5D5D7; }
+/* The shared sign-up form, in the dashboard's colours. */
+.staff form .bg-cream { background: transparent; }
+.staff form button[type="submit"].bg-mag { border-radius: 12px; }
+
+/* Phone bars, frosted because the page scrolls under them. */
+.mobile-bar { background: rgba(240,240,241,.82); backdrop-filter: blur(16px); }
+.tab-bar { bottom: calc(12px + env(safe-area-inset-bottom)); border: 1px solid rgba(255,255,255,.8); background: rgba(250,250,251,.72); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 10px 30px rgba(23,18,15,.18); }
+.tab-pill { width: calc((100% - 8px) / 5); }
+.story-booked { background: conic-gradient(#C8184F, #E68AA6, #A1123F, #C8184F); }
+.sheet { position: fixed; inset: auto 0 0; margin: 0; max-height: 85dvh; overflow-y: auto; }
+.sheet::backdrop { background: rgba(23,18,15,.35); }
+@media (max-width: 640px) {
+  .staff .fc .fc-toolbar-title { display: block; margin: 0 0 8px; font-size: 1.15rem; }
+  .staff .fc .fc-button { padding: 8px 11px; }
+}
+
+/* Small motion: numbers count up, taps press in, popups glide, cards ease in while scrolling. */
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.count { --n: var(--to); counter-reset: n var(--n); }
+.count::after { content: counter(n); }
+.staff button, .staff a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.staff .saving { position: relative; overflow: hidden; opacity: .75; cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+  .staff button, .staff a { transition: transform .15s, box-shadow .15s, background-color .15s, color .15s; }
+  .staff button:not(:disabled):active, .staff a:active { transform: scale(.96); }
+  .staff a.st-panel:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(23,18,15,.1); }
+  .staff a.st-panel:active { transform: scale(.98); }
+  .staff a:hover .nav-icon { transform: scale(1.12); }
+  .nav-icon { transition: transform .2s cubic-bezier(.3,1.6,.6,1); }
+  .nav-pending { animation: staff-pulse .7s ease-in-out infinite alternate; }
+  .staff .saving::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); animation: staff-shine .9s linear infinite; }
+  .count { animation: staff-count .8s cubic-bezier(.2,.8,.2,1); }
+  .tab-bar { transform-origin: bottom; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .tab-bar-small { transform: translateY(6px) scale(.86); }
+  .tab-pill { transition: transform .4s cubic-bezier(.3,1.35,.5,1), opacity .2s; }
+  .tab-on .nav-icon { animation: staff-bounce .4s cubic-bezier(.3,1.6,.6,1); }
+  .staff .tab-icon:active { transform: scale(.82); }
+  .tick { animation: staff-pop .4s cubic-bezier(.3,1.6,.6,1) .35s backwards; }
+  .staff dialog[open] { animation: staff-pop-soft .28s cubic-bezier(.2,.9,.3,1.1); }
+  [popover].st-float { transition: opacity .22s, transform .28s cubic-bezier(.2,.8,.2,1), display .28s allow-discrete, overlay .28s allow-discrete; opacity: 0; transform: scale(.96); }
+  [popover].st-float:popover-open { opacity: 1; transform: none; }
+  [popover].sheet { opacity: 1; transform: translateY(100%); }
+  @starting-style {
+    [popover].st-float:popover-open { opacity: 0; transform: scale(.96); }
+    [popover].sheet:popover-open { opacity: 1; transform: translateY(100%); }
+  }
+  @supports (animation-timeline: view()) {
+    .staff main li.st-panel { animation: staff-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .staff dialog[open] { animation-name: staff-sheet; }
+}
+@media (max-width: 640px) {
+  .staff dialog { margin: auto 0 0; width: 100%; max-width: none; border-radius: 24px 24px 0 0; }
+}
+@keyframes staff-count { from { --n: 0; } }
+@keyframes staff-bounce { 40% { transform: scale(.78); } 70% { transform: scale(1.14); } }
+@keyframes staff-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes staff-pop-soft { from { opacity: 0; transform: scale(.95) translateY(8px); } }
+@keyframes staff-sheet { from { transform: translateY(100%); } }
+@keyframes staff-pulse { to { opacity: .3; transform: scale(.85); } }
+@keyframes staff-shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }

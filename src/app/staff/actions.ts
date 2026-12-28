@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { isDay, validTimes } from "@/lib/calendar"
+import { MAX_LINKS, parseLinks } from "@/lib/social"
 import { endSession, isStaff, credentialsMatch, startSession } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { allow } from "@/lib/server/rate-limit"
@@ -35,14 +36,21 @@ export async function setApplicationStatus(form: FormData) {
   revalidatePath("/staff")
 }
 
-/** The public folder, and past work (one job per line) shown in the file. */
+/** What the public file shows: folder, past work (one job per line) and extra social links. */
 export async function setModelWork(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
   const work = String(form.get("work") ?? "").replace(/\r/g, "").trim().slice(0, 2000)
   const category = form.get("category") === "influencer" ? "influencer" : "model"
-  await db()`UPDATE applications SET work = ${work}, updated_at = now() WHERE id = ${String(form.get("id"))}`
-  // Separate, so past work still saves on a database that lacks the folder column.
-  await db()`UPDATE applications SET category = ${category} WHERE id = ${String(form.get("id"))}`.catch((error) => console.error("Folder not saved: run npm run db:setup", error))
+  const id = String(form.get("id"))
+  const { links } = parseLinks(String(form.get("links") ?? ""))
+  const instagram = String(form.get("instagram") ?? "").trim().slice(0, 200)
+  const tiktok = String(form.get("tiktok") ?? "").trim().slice(0, 200)
+  const sql = db()
+  await sql.transaction([
+    sql`UPDATE applications SET instagram = ${instagram}, tiktok = ${tiktok}, work = ${work}, category = ${category}, updated_at = now() WHERE id = ${id}`,
+    sql`DELETE FROM social_links WHERE application_id = ${id}`,
+    ...links.slice(0, MAX_LINKS).map((url) => sql`INSERT INTO social_links (application_id, url) VALUES (${id}, ${url})`),
+  ])
   revalidatePath("/staff")
 }
 
