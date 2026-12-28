@@ -1,7 +1,8 @@
+import { instagramUrl, tiktokUrl } from "../social"
 import { db } from "./db"
 import { photoUrl } from "./s3"
 
-export type PublicModel = { category: string; id: string; name: string; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[] }
+export type PublicModel = { category: string; id: string; name: string; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[]; instagram: string; tiktok: string }
 
 const SHOOTS: Record<string, string> = { fashion: "Fashion", commercial: "Commercial", both: "Fashion & commercial" }
 
@@ -15,9 +16,12 @@ const SAMPLES: PublicModel[] = Array.from({ length: 12 }, (_, i) => ({
   shoots: Object.values(SHOOTS)[i % 3],
   work: ["Sample catalogue shoot", "Sample campaign", "Sample brand reel"].slice(0, 1 + (i % 3)),
   photos: [1, 2, 3, 4].map((n) => `/assets/sample/${(i % 4) + 1}-${n}.svg`),
+  // Samples point at the agency's own account, never a stranger's.
+  instagram: "https://www.instagram.com/modelgridlk/",
+  tiktok: "",
 }))
 
-/** Approved adults for the public lookbook. First name only; contact details, age and socials never leave the server. */
+/** Approved adults for the public lookbook. First name only; social links are public, contact details and age never leave the server. */
 export async function getApprovedModels(): Promise<PublicModel[]> {
   try {
     // shortcut: newest 200 across both folders, add paging when the roster outgrows it
@@ -33,6 +37,8 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
         name: row.full_name.trim().split(/\s+/)[0],
         heightCm: row.height_cm,
         dressSize: row.dress_size,
+        instagram: instagramUrl(row.instagram),
+        tiktok: tiktokUrl(row.tiktok),
         shoots: SHOOTS[row.shoot_preference],
         work: String(row.work ?? "").split("\n").map((line) => line.trim()).filter(Boolean),
         // Long enough for a tab left open; the bucket stays private.

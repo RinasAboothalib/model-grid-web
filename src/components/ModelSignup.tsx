@@ -1,7 +1,8 @@
 import * as React from "react"
-import { CheckCircle2, ChevronLeft, ImagePlus } from "lucide-react"
+import { CheckCircle2, ImagePlus } from "lucide-react"
 import { DRESS_SIZES, EMPTY_APPLICATION, PHOTO_COUNT, SHOOT_PREFERENCES, fieldError, type Field } from "@/lib/application"
 import { compressImage } from "@/lib/compress-image"
+import FormShell, { type Blank } from "@/components/FormShell"
 
 type Step = {
   field: Field | "photos"
@@ -12,10 +13,23 @@ type Step = {
   options?: string[]
 }
 
+const NAMES: Record<Field | "photos", string> = {
+  fullName: "Name",
+  phone: "WhatsApp",
+  instagram: "Instagram",
+  photos: "Photos",
+  age: "Age",
+  guardianPhone: "Guardian",
+  height: "Height",
+  dressSize: "Dress size",
+  shootPreference: "Shoots",
+  tiktok: "TikTok",
+}
+
 const STEPS: Step[] = [
   { field: "fullName", title: "What’s your full name?", placeholder: "Ayesha Perera" },
   { field: "phone", title: "Your WhatsApp number?", hint: "So we can reply about shortlisting.", placeholder: "+94 77 123 4567", inputMode: "tel" },
-  { field: "instagram", title: "Your Instagram handle?", placeholder: "@yourhandle" },
+  { field: "instagram", title: "Your Instagram handle?", hint: "Shown on our website if you’re approved, and so is your TikTok.", placeholder: "@yourhandle" },
   { field: "photos", title: `Add ${PHOTO_COUNT} recent photos`, hint: "Clear, natural light, no heavy filters." },
   { field: "age", title: "How old are you?", placeholder: "21", inputMode: "numeric" },
   { field: "guardianPhone", title: "Parent or guardian’s number?", hint: "Needed for anyone under 18.", placeholder: "+94 77 123 4567", inputMode: "tel" },
@@ -102,51 +116,63 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
     )
   }
 
-  return (
-    <form onSubmit={next} noValidate className="mt-6 flex flex-1 flex-col">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Back"
-          disabled={index === 0 || busy}
-          onClick={() => {
-            setIndex(index - 1)
-            setError("")
-          }}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 disabled:opacity-30"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand">
-          <div className="h-full rounded-full bg-mag transition-all duration-300" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
-        </div>
-        <span className="text-xs tabular-nums text-char/70">
-          {index + 1}/{steps.length}
-        </span>
-      </div>
+  const blank = (field: Field, placeholder: string, suffix = ""): Blank => ({
+    value: data[field].trim() && data[field].trim() + suffix,
+    placeholder,
+    active: step.field === field,
+  })
+  const value = (field: Field | "photos") =>
+    field === "photos" ? (photos.length ? `${photos.length} of ${PHOTO_COUNT}` : "") : data[field]
 
-      <div key={step.field} className="mt-8 flex-1">
-        <label htmlFor="mg-step" className="block font-serif text-3xl font-semibold leading-tight">
+  return (
+    <FormShell
+      title={staff ? "Add a model" : "Apply as a model"}
+      cardTitle={staff ? "New model" : "Your application"}
+      sentence={[
+        "I’m ", blank("fullName", "name"), ", ", blank("age", "age"), " years old and ", blank("height", "height", " cm"),
+        " tall. I wear size ", blank("dressSize", "size"), " and want to shoot ", blank("shootPreference", "kind of"),
+        " work. Find me at ", blank("instagram", "Instagram"), ".",
+      ]}
+      rows={steps.map((item) => ({ label: NAMES[item.field], value: value(item.field) }))}
+      stepName={NAMES[step.field]}
+      index={index}
+      total={steps.length}
+      error={error}
+      busy={busy}
+      submitLabel={busy ? "Please wait…" : last ? (staff ? "Add model" : "Send application") : "Continue →"}
+      note={
+        last && !staff
+          ? "By sending, you agree that Model Grid may store these details and photos to review your application and, if you’re approved and 18 or over, show your first name, photos, sizes, social links and past work on this website."
+          : null
+      }
+      onBack={() => {
+        setIndex(index - 1)
+        setError("")
+      }}
+      onSubmit={next}
+    >
+      <div key={step.field}>
+        <label htmlFor="mg-step" className="block text-lg font-semibold">
           {step.title}
         </label>
-        {step.hint && <p className="mt-2 text-sm text-char/75">{step.hint}</p>}
+        {step.hint && <p className="mt-1 text-sm text-char/75">{step.hint}</p>}
 
         {step.field === "photos" ? (
-          <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-4 gap-2">
             {photos.map((photo, i) => (
               <button
                 key={photo.url}
                 type="button"
                 aria-label={`Remove photo ${i + 1}`}
                 onClick={() => setPhotos((p) => p.filter((_, n) => n !== i))}
-                className="relative aspect-[4/5] overflow-hidden rounded-2xl"
+                className="relative aspect-[4/5] overflow-hidden rounded-md"
               >
                 <img src={photo.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
                 <span className="absolute bottom-2 right-2 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">Remove</span>
               </button>
             ))}
             {photos.length < PHOTO_COUNT && (
-              <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/25 text-sm text-char/75">
+              <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-ink/25 text-sm text-char/75">
                 <ImagePlus className="h-7 w-7" />
                 {busy ? "Compressing…" : "Add photos"}
                 <input
@@ -167,7 +193,7 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
             )}
           </div>
         ) : step.options ? (
-          <div id="mg-step" role="radiogroup" className="mt-6 grid grid-cols-1 gap-3">
+          <div id="mg-step" role="radiogroup" className="mt-4 grid grid-cols-2 gap-2">
             {step.options.map((option) => (
               <button
                 key={option}
@@ -176,7 +202,7 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
                 aria-checked={data[step.field as Field] === option}
                 onClick={() => set(step.field as Field, option)}
                 className={
-                  "min-h-[52px] rounded-2xl border px-5 text-left text-base font-semibold capitalize " +
+                  "min-h-[64px] border px-5 text-left text-base font-semibold capitalize " +
                   (data[step.field as Field] === option ? "border-mag bg-mag text-paper" : "border-ink/20 bg-paper")
                 }
               >
@@ -194,26 +220,10 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
             value={data[step.field]}
             placeholder={step.placeholder}
             onChange={(e) => set(step.field as Field, e.target.value)}
-            className="mt-6 w-full rounded-2xl border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+            className="mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
           />
         )}
       </div>
-
-      <div className="sticky bottom-0 bg-cream pb-2 pt-3">
-        {error && (
-          <p role="alert" className="mb-2 text-sm font-medium text-mag">
-            {error}
-          </p>
-        )}
-        {last && !staff && (
-          <p className="mb-2 text-xs text-char/65">
-            By sending, you agree that Model Grid may store these details and photos to review your application and, if you’re approved and 18 or over, show your first name, photos, sizes and past work on this website.
-          </p>
-        )}
-        <button type="submit" disabled={busy} className="min-h-[52px] w-full rounded-full bg-mag text-sm font-semibold uppercase tracking-[0.1em] text-paper disabled:opacity-60">
-          {busy ? "Please wait…" : last ? (staff ? "Add model" : "Send application") : "Next"}
-        </button>
-      </div>
-    </form>
+    </FormShell>
   )
 }

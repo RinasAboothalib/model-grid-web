@@ -1,4 +1,5 @@
 import * as React from "react"
+import { ViewTransition } from "react"
 import { useRouter } from "next/navigation"
 import { CATEGORIES } from "@/lib/categories"
 import EditorialImage from "@/components/EditorialImage"
@@ -123,6 +124,13 @@ interface SectionsProps {
 export default function Sections({ models, onOpenLightbox, onOpenInquiry }: SectionsProps) {
   const reduced = useReducedMotion()
   const router = useRouter()
+  const [openSlug, setOpenSlug] = React.useState<string | null>(null)
+  // Let the cover swing open before moving inside.
+  React.useEffect(() => {
+    if (!openSlug) return
+    const id = window.setTimeout(() => router.push(`/roster/${openSlug}`), 800)
+    return () => window.clearTimeout(id)
+  }, [openSlug, router])
   // One folder per category, with its first four faces peeking out.
   const folders = CATEGORIES.map((category) => ({
     ...category,
@@ -290,19 +298,22 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
 
           <div role="region" aria-label="Talent folders" className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
             {folders.map((folder) => (
-              <FrostedFolderLookbook
-                key={folder.id}
-                title={folder.label}
-                noun="folder"
-                logoSrc={BRAND_LOGO_DARK}
-                logoAlt="Model Grid"
-                sheets={folder.sheets}
-                open={false}
-                onOpenChange={() => router.push(`/roster/${folder.slug}`)}
-                paper="#fffdf9"
-                background="transparent"
-                height="min(440px, 100vw)"
-              />
+              <ViewTransition key={folder.id} name={`folder-${folder.slug}`} share="morph" default="none">
+                <div>
+                  <FrostedFolderLookbook
+                    title={folder.label}
+                    noun="folder"
+                    logoSrc={BRAND_LOGO_DARK}
+                    logoAlt="Model Grid"
+                    sheets={folder.sheets}
+                    open={openSlug === folder.slug}
+                    onOpenChange={() => setOpenSlug(folder.slug)}
+                    paper="#fffdf9"
+                    background="transparent"
+                    height="min(440px, 100vw)"
+                  />
+                </div>
+              </ViewTransition>
             ))}
           </div>
         </div>

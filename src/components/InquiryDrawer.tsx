@@ -2,6 +2,7 @@ import * as React from "react"
 import { CheckCircle2, X } from "lucide-react"
 import type { BookingTalent } from "@/data/roster"
 import ModelSignup from "@/components/ModelSignup"
+import FormShell, { type Blank } from "@/components/FormShell"
 import { useSmoothScroll } from "@/lib/motion"
 
 export type InquiryMode = "brand" | "model"
@@ -27,12 +28,14 @@ export default function InquiryDrawer({
   const [error, setError] = React.useState("")
   const [submitted, setSubmitted] = React.useState(false)
   const [sending, setSending] = React.useState(false)
+  const [step, setStep] = React.useState(0)
   const { stopScroll, startScroll } = useSmoothScroll()
 
   React.useEffect(() => {
     if (!open) return
     setSubmitted(false)
     setError("")
+    setStep(0)
     if (preselectedTalent && mode === "brand") {
       setDetails(`Requesting availability & comp card for ${preselectedTalent.talentName} (${preselectedTalent.title}).`)
     }
@@ -62,19 +65,15 @@ export default function InquiryDrawer({
     const trimmedContact = contact.trim()
     const trimmedDetails = details.trim()
 
-    if (!trimmedName) {
-      setError("Please enter your name or brand.")
-      return
-    }
-    if (!trimmedContact || (!trimmedContact.includes("@") && trimmedContact.length < 4)) {
-      setError("Please enter a valid email address or Instagram handle.")
-      return
-    }
-    if (!trimmedDetails) {
-      setError("Please share a quick note on your shoot dates or casting brief.")
-      return
-    }
+    const problems = [
+      trimmedName ? "" : "Please enter your name or brand.",
+      trimmedContact.includes("@") || trimmedContact.length >= 4 ? "" : "Please enter a valid email address or Instagram handle.",
+      trimmedDetails ? "" : "Please share a quick note on your shoot dates or casting brief.",
+    ]
+    if (problems[step]) return setError(problems[step])
     setError("")
+    if (step < 2) return setStep(step + 1)
+    if (sending) return
     setSending(true)
     try {
       const res = await fetch("/api/bookings", {
@@ -90,6 +89,18 @@ export default function InquiryDrawer({
     setSending(false)
   }
 
+  const answers = [
+    { label: "Name", value: name, set: setName, ask: "Your name and brand or production house?", placeholder: "Studio North · Colombo" },
+    { label: "Contact", value: contact, set: setContact, ask: "Your email or Instagram handle?", placeholder: "casting@brand.lk or @handle" },
+    { label: "Brief", value: details, set: setDetails, ask: "What’s the shoot? Dates and budget help.", placeholder: "Two commercial models in Colombo for a half-day skincare shoot next Thursday..." },
+  ]
+  const blank = (i: number, placeholder: string): Blank => {
+    const text = answers[i].value.trim()
+    return { value: text.length > 48 ? text.slice(0, 48) + "…" : text, placeholder, active: step === i }
+  }
+  const current = answers[step]
+  const inputClass = "mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+
   return (
     <div
       role="dialog"
@@ -100,10 +111,10 @@ export default function InquiryDrawer({
     >
       <aside
         data-lenis-prevent
-        className="flex h-[min(760px,calc(100dvh-32px))] w-full max-w-lg rounded-3xl flex-col justify-between overflow-y-auto bg-cream p-6 text-ink shadow-2xl md:p-10"
+        className="flex h-[min(820px,calc(100dvh-32px))] w-full max-w-5xl rounded-3xl flex-col justify-between overflow-y-auto bg-cream p-6 text-ink shadow-2xl md:p-10"
         onClick={(e) => e.stopPropagation()}
       >
-        <div>
+        <div className={mode === "brand" ? "flex flex-1 flex-col" : undefined}>
           <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-5">
             <span className="font-serif text-2xl font-semibold tracking-tight">Model Grid</span>
             <button
@@ -179,6 +190,7 @@ export default function InquiryDrawer({
                     setName("")
                     setContact("")
                     setDetails("")
+                    setStep(0)
                   }}
                   className="inline-flex min-h-[44px] items-center rounded-full border border-ink/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink transition-colors hover:bg-ink hover:text-cream whitespace-nowrap shrink-0"
                 >
@@ -187,72 +199,51 @@ export default function InquiryDrawer({
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
-              <div>
-                <h3 className="font-serif text-3xl font-semibold leading-tight">
-                  Request a <em className="italic text-mag">shortlist</em>.
-                </h3>
-                <p className="mt-2 text-sm text-char/80">
-                  Share your shoot mood, dates, and talent needs—we respond with vetted comp cards.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="mg-name" className="block text-xs font-semibold uppercase tracking-[0.12em] text-char/75">
-                  Name &amp; brand / production house
-                </label>
-                <input
-                  id="mg-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Studio North · Colombo"
-                  className="mt-2 w-full rounded-lg border border-ink/20 bg-paper px-4 py-3 text-sm text-ink placeholder:text-char/45 focus:border-mag focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="mg-contact" className="block text-xs font-semibold uppercase tracking-[0.12em] text-char/75">
-                  Email or Instagram handle
-                </label>
-                <input
-                  id="mg-contact"
-                  type="text"
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                  placeholder="casting@brand.lk or @handle"
-                  className="mt-2 w-full rounded-lg border border-ink/20 bg-paper px-4 py-3 text-sm text-ink placeholder:text-char/45 focus:border-mag focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="mg-details" className="block text-xs font-semibold uppercase tracking-[0.12em] text-char/75">
-                  Brief, shoot dates &amp; budget notes
-                </label>
+            <FormShell
+              title="Book talent"
+              cardTitle="Your casting brief"
+              sentence={["I’m ", blank(0, "name"), ". Reach me at ", blank(1, "contact"), ". I’m casting for ", blank(2, "your shoot"), "."]}
+              rows={answers.map((a) => ({ label: a.label, value: a.value.trim() }))}
+              stepName={current.label}
+              index={step}
+              total={answers.length}
+              error={error}
+              busy={sending}
+              submitLabel={sending ? "Sending…" : step < 2 ? "Continue →" : "Send casting brief"}
+              onBack={() => {
+                setStep(step - 1)
+                setError("")
+              }}
+              onSubmit={handleSubmit}
+            >
+              <label htmlFor="mg-brand" className="block text-lg font-semibold">
+                {current.ask}
+              </label>
+              {step === 2 ? (
                 <textarea
-                  id="mg-details"
+                  key={step}
+                  id="mg-brand"
+                  autoFocus
                   rows={4}
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  placeholder="Looking for 2 commercial models in Colombo for a half-day skincare shoot next Thursday..."
-                  className="mt-2 w-full resize-none rounded-lg border border-ink/20 bg-paper px-4 py-3 text-sm text-ink placeholder:text-char/45 focus:border-mag focus:outline-none"
+                  value={current.value}
+                  onChange={(e) => current.set(e.target.value)}
+                  placeholder={current.placeholder}
+                  className={inputClass + " resize-none text-base"}
                 />
-              </div>
-
-              {error && (
-                <p role="alert" className="text-xs font-medium text-mag">
-                  {error}
-                </p>
+              ) : (
+                <input
+                  key={step}
+                  id="mg-brand"
+                  autoFocus
+                  type="text"
+                  enterKeyHint="next"
+                  value={current.value}
+                  onChange={(e) => current.set(e.target.value)}
+                  placeholder={current.placeholder}
+                  className={inputClass}
+                />
               )}
-
-              <button
-                type="submit"
-                disabled={sending}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-mag px-6 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors duration-200 hover:bg-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag focus-visible:ring-offset-2"
-              >
-                {sending ? "Sending…" : "Submit casting brief"}
-              </button>
-            </form>
+            </FormShell>
           )}
         </div>
 
