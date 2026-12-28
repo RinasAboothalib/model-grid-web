@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS applications (
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
 
+-- Which public folder an approved person appears in.
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'model' CHECK (category IN ('model', 'influencer'));
+
 -- Past jobs shown in the public lookbook, one per line. Staff fill this in.
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS work text NOT NULL DEFAULT '';
 

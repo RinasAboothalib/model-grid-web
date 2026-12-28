@@ -34,11 +34,14 @@ export async function setApplicationStatus(form: FormData) {
   revalidatePath("/staff")
 }
 
-/** Past work shown in the model's public file, one job per line. */
+/** The public folder, and past work (one job per line) shown in the file. */
 export async function setModelWork(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
   const work = String(form.get("work") ?? "").replace(/\r/g, "").trim().slice(0, 2000)
+  const category = form.get("category") === "influencer" ? "influencer" : "model"
   await db()`UPDATE applications SET work = ${work}, updated_at = now() WHERE id = ${String(form.get("id"))}`
+  // Separate, so past work still saves on a database that lacks the folder column.
+  await db()`UPDATE applications SET category = ${category} WHERE id = ${String(form.get("id"))}`.catch((error) => console.error("Folder not saved: run npm run db:setup", error))
   revalidatePath("/staff")
 }
 

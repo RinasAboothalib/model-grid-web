@@ -1,5 +1,6 @@
 import * as React from "react"
-import { ArrowUpRight } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { CATEGORIES } from "@/lib/categories"
 import EditorialImage from "@/components/EditorialImage"
 import type { InquiryMode } from "@/components/InquiryDrawer"
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
@@ -11,7 +12,7 @@ import {
   type BookingTalent,
 } from "@/data/roster"
 import type { PublicModel } from "@/lib/server/models"
-import { gsap, ScrollTrigger, useReducedMotion, useReveal } from "@/lib/motion"
+import { gsap, useReducedMotion, useReveal } from "@/lib/motion"
 
 const IG = "https://www.instagram.com/modelgridlk/"
 
@@ -71,49 +72,34 @@ function RevealBlock({
 const hireCards = [
   {
     id: "why-hire",
-    step: "01.",
     title: "One brief, one shortlist",
     line: "Skip the endless DMs. Tell us the look, the shoot and the budget, and we send a tailored shortlist of vetted talent.",
-    image: ALL_ENTRIES[7].src, // p5.jpg
-    surface: "bg-paper text-ink border border-ink/10",
-    shotBg: "#ffffff",
   },
   {
     id: "what-brands-look-for",
-    step: "02.",
     title: "Specs up front",
     line: "Every face comes with a full comp card, so you cast on real information, not guesswork.",
-    image: ALL_ENTRIES[8].src, // p7.jpg
-    surface: "bg-sand text-ink border border-ink/10",
-    shotBg: "#ffffff",
   },
   {
     id: "commercial-network",
-    step: "03.",
     title: "Briefed before set",
     line: "We handle scheduling and briefing, so talent arrives prepped, on time and ready to shoot.",
-    image: ALL_ENTRIES[9].src, // p9.jpg
-    surface: "bg-mag text-paper border border-white/10",
-    shotBg: "#ffffff",
   },
 ]
 
 const joinCards = [
   {
     id: "why-join",
-    step: "01.",
     title: "Get discovered",
     line: "Build a professional comp card and join a roster that real brands browse when they cast. No experience required to start.",
   },
   {
     id: "join-the-grid",
-    step: "02.",
     title: "Get booked",
     line: "Paid commercial work on real productions — clear briefs, fair rates, and a team that has your back on set.",
   },
   {
     id: "attention",
-    step: "03.",
     title: "Grow your book",
     line: "Every shoot builds your portfolio and your profile. The more you work, the more you're seen.",
   },
@@ -134,138 +120,22 @@ interface SectionsProps {
   onOpenInquiry: (mode: InquiryMode, talent?: BookingTalent) => void
 }
 
-/** The written page of a model's case file. */
-function ModelFile({ model, onBook }: { model: PublicModel; onBook: () => void }) {
-  return (
-    <article
-      data-lenis-prevent
-      className="relative overflow-y-auto [scrollbar-width:thin] rounded-md bg-[#f6efdf] p-4 font-mono text-[13px] leading-snug text-ink shadow-xl lg:p-6"
-    >
-      <div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
-        <div className="min-w-0">
-          <p className="font-bold">MODEL FILE</p>
-          <h3 className="mt-2 break-words font-serif text-2xl lg:text-3xl font-semibold leading-none">{model.name}</h3>
-          <p className="mt-3 inline-block -rotate-6 rounded border-2 border-mag px-2 py-0.5 text-sm font-bold uppercase text-mag">
-            {model.id.startsWith("sample-") ? "Sample" : "Approved"}
-          </p>
-        </div>
-        <img src={model.photos[0]} alt="" className="h-28 w-[88px] shrink-0 rotate-3 border-4 border-paper object-cover object-[50%_20%] shadow-md" />
-      </div>
-      <dl className="mt-3">
-        {[
-          ["Height", `${model.heightCm} cm`],
-          ["Dress size", model.dressSize],
-          ["Shoots", model.shoots],
-        ].map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 border-b border-dashed border-ink/30 py-1.5">
-            <dt className="text-char">{label}</dt>
-            <dd className="text-right font-bold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {model.work.length > 0 && (
-        <>
-          <h4 className="mt-3 font-bold">Past work</h4>
-          <ol className="mt-1 list-inside list-decimal">
-            {model.work.map((line, i) => (
-              <li key={i} className="break-words py-0.5">{line}</li>
-            ))}
-          </ol>
-        </>
-      )}
-      {model.photos.length > 1 && (
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {model.photos.map((src, i) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${model.name}, photo ${i + 1}`}>
-              <img src={src} alt="" loading="lazy" className="aspect-square w-full border-2 border-paper object-cover object-[50%_20%] shadow" />
-            </a>
-          ))}
-        </div>
-      )}
-      <button type="button" onClick={onBook} className="mt-4 min-h-[44px] rounded-full bg-mag px-6 font-sans text-sm font-semibold text-paper hover:bg-deep">
-        Book {model.name}
-      </button>
-    </article>
-  )
-}
-
 export default function Sections({ models, onOpenLightbox, onOpenInquiry }: SectionsProps) {
   const reduced = useReducedMotion()
-  const [openBookId, setOpenBookId] = React.useState<string | null>(null)
-  const [activeModel, setActiveModel] = React.useState(0)
-  // Four models to a folder; clicking a photo puts that model's details on the page.
-  const folders = React.useMemo(
-    () =>
-      Array.from({ length: Math.ceil(models.length / 4) }, (_, n) => {
-        const group = models.slice(n * 4, n * 4 + 4)
-        return {
-          id: `file-${n + 1}`,
-          name: group.map((m) => m.name.replace(" ", "\u00a0")).join(", "),
-          group,
-          sheets: group.map((m): FolderSheet => ({ id: m.id, image: m.photos[0], alt: m.name, title: m.name, detail: `${m.heightCm} cm` })),
-        }
-      }),
-    [models],
-  )
+  const router = useRouter()
+  // One folder per category, with its first four faces peeking out.
+  const folders = CATEGORIES.map((category) => ({
+    ...category,
+    sheets: models
+      .filter((m) => m.category === category.id)
+      .slice(0, 4)
+      .map((m): FolderSheet => ({ id: m.id, image: m.photos[0], alt: m.name, title: m.name })),
+  }))
 
   const compSectionRef = React.useRef<HTMLElement | null>(null)
-  const hireSectionRef = React.useRef<HTMLElement | null>(null)
   const ctaSectionRef = React.useRef<HTMLElement | null>(null)
 
   const featuredEntry = ALL_ENTRIES[0]
-
-  React.useEffect(() => {
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 80)
-    return () => window.clearTimeout(id)
-  }, [openBookId])
-
-  // 2. Acetle-style Tilted Card Drops + Scrubbed Shot Parallax for #hire and #join
-  React.useEffect(() => {
-    if (reduced) return
-    const runSection = (root: HTMLElement | null) => {
-      // The drop-in would be clipped by the phone swipe row.
-      if (!root || window.matchMedia("(max-width: 767px)").matches) return () => undefined
-      const ctx = gsap.context(() => {
-        const cards = gsap.utils.toArray<HTMLElement>("[data-service-card]", root)
-        const rotations = [-7, 4, 8]
-        cards.forEach((card, idx) => {
-          const parent = card.parentElement
-          if (!parent) return
-          gsap.from(card, {
-            y: 170,
-            rotation: rotations[idx % rotations.length],
-            duration: 0.9,
-            delay: 0.09 * idx,
-            ease: "back.out(1.4)",
-            scrollTrigger: {
-              trigger: parent,
-              start: "top 88%",
-              once: true,
-            },
-          })
-          const shot = card.querySelector("[data-shot]")
-          if (shot) {
-            gsap.from(shot, {
-              yPercent: 24,
-              ease: "none",
-              scrollTrigger: {
-                trigger: parent,
-                start: "top bottom",
-                end: "center center",
-                scrub: 1.15,
-              },
-            })
-          }
-        })
-      }, root)
-      return () => ctx.revert()
-    }
-
-    const cleanHire = runSection(hireSectionRef.current)
-    return () => {
-      cleanHire()
-    }
-  }, [reduced])
 
   // 3. Scrubbed Parallax & Opposing Kinetic Drift on Comp Card & CTA
   React.useEffect(() => {
@@ -356,7 +226,7 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
         </div>
       </section>
 
-      {/* For Models — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
+      {/* For Models */}
       <section
         id="join"
         data-flow-stop="join"
@@ -418,61 +288,22 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
             </a>
           </div>
 
-          <div
-            role="region"
-            aria-label="Model files"
-            className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6 lg:gap-6"
-          >
-            {folders.length === 0 && (
-              <div className="flex min-h-[440px] flex-col items-center justify-center rounded-2xl border border-[var(--flow-border)] px-6 text-center md:col-span-6">
-                <p className="font-serif text-2xl font-semibold">Our models’ files are on the way.</p>
-                <button
-                  type="button"
-                  onClick={() => onOpenInquiry("model")}
-                  className="mt-6 min-h-[44px] rounded-full bg-mag px-6 text-sm font-semibold text-paper hover:bg-deep"
-                >
-                  Sign up as a model
-                </button>
-              </div>
-            )}
-            {folders.map(({ id, name, group, sheets }) => {
-              const isOpen = openBookId === id
-              const model = group[isOpen ? activeModel : 0]
-              const hasOpen = openBookId !== null
-              const spanClass = isOpen
-                ? "md:col-span-6 md:order-first"
-                : hasOpen
-                  ? "md:col-span-3"
-                  : "md:col-span-2"
-              return (
-                <div key={id} className={spanClass}>
-                  <FrostedFolderLookbook
-                    title={name}
-                    noun="file"
-                    logoSrc={BRAND_LOGO_DARK}
-                    logoAlt="Model Grid"
-                    sheets={sheets}
-                    open={isOpen}
-                    onOpenChange={(nextOpen) => {
-                      setActiveModel(0)
-                      setOpenBookId(nextOpen ? id : null)
-                    }}
-                    paper="#fffdf9"
-                    background="transparent"
-                    height={isOpen ? "max(440px, min(max(80svh, 600px), 80vw, 780px))" : "min(440px, 100vw)"}
-                    page={
-                      <ModelFile
-                        key={model.id}
-                        model={model}
-                        onBook={() => onOpenInquiry("brand", { talentName: model.name, title: "Model Grid lookbook" })}
-                      />
-                    }
-                    activeSheet={isOpen ? activeModel : undefined}
-                    onSheetClick={(_sheet, i) => setActiveModel(i)}
-                  />
-                </div>
-              )
-            })}
+          <div role="region" aria-label="Talent folders" className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+            {folders.map((folder) => (
+              <FrostedFolderLookbook
+                key={folder.id}
+                title={folder.label}
+                noun="folder"
+                logoSrc={BRAND_LOGO_DARK}
+                logoAlt="Model Grid"
+                sheets={folder.sheets}
+                open={false}
+                onOpenChange={() => router.push(`/roster/${folder.slug}`)}
+                paper="#fffdf9"
+                background="transparent"
+                height="min(440px, 100vw)"
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -558,9 +389,8 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
         </div>
       </section>
 
-      {/* For Brands — Acetle-style Tilted Card Drops + Scrubbed Shot Parallax */}
+      {/* For Brands */}
       <section
-        ref={hireSectionRef}
         id="hire"
         data-flow-stop="hire"
         className="overflow-clip py-14 text-[var(--flow-fg)] md:py-32"
@@ -587,39 +417,13 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
             </RevealBlock>
           </div>
 
-          <ul className="-mx-[22px] mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[22px] pb-4 md:mx-0 md:mt-14 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:gap-8">
+          <ul className="mt-8 grid gap-6 md:mt-14 md:grid-cols-3 lg:gap-8">
             {hireCards.map((card) => (
-              <li key={card.id} className="w-[82%] shrink-0 snap-center md:w-auto">
-                <button
-                  type="button"
-                  data-service-card=""
-                  onClick={(e) => onOpenLightbox(card.id, e.currentTarget.getBoundingClientRect())}
-                  className={`group relative block h-[440px] w-full md:h-[450px] overflow-hidden rounded-[28px] p-7 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl lg:h-[520px] lg:p-8 ${card.surface}`}
-                >
-                  <span className="flex items-start justify-between gap-4">
-                    <span className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
-                      {card.title}
-                    </span>
-                    <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </span>
-                  <span className="mt-3 block max-w-[34ch] text-sm leading-relaxed opacity-85">
-                    {card.line}
-                  </span>
-
-                  <span
-                    data-shot=""
-                    style={{ backgroundColor: card.shotBg }}
-                    className="absolute left-7 right-0 top-[62%] block h-[60%] md:top-[53%] overflow-hidden rounded-tl-2xl border-l border-t border-ink/10 shadow-lg lg:left-8"
-                  >
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      referrerPolicy="no-referrer"
-                      draggable={false}
-                      className="h-full w-full object-contain p-2 transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] group-hover:-translate-x-1.5 group-hover:-translate-y-3"
-                    />
-                  </span>
-                </button>
+              <li key={card.id} className="border-t border-[var(--flow-border)] pt-6">
+                <h3 className="font-serif text-2xl font-semibold leading-tight tracking-tight lg:text-3xl">
+                  {card.title}
+                </h3>
+                <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-[var(--flow-muted)]">{card.line}</p>
               </li>
             ))}
           </ul>

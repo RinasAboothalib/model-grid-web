@@ -209,6 +209,14 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                   {row.status === "approved" && (
                     <form action={setModelWork} className="mt-4">
                       <input type="hidden" name="id" value={row.id} />
+                      <label htmlFor={`category-${row.id}`} className="mr-3 text-sm font-semibold">
+                        Folder
+                      </label>
+                      <select id={`category-${row.id}`} name="category" defaultValue={row.category} className="mb-3 min-h-[44px] rounded-xl border border-ink/20 px-4 text-base">
+                        <option value="model">Models</option>
+                        <option value="influencer">Influencers</option>
+                      </select>
+                      <br />
                       <label htmlFor={`work-${row.id}`} className="text-sm font-semibold">
                         Past work (public, one job per line)
                       </label>
@@ -220,7 +228,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                         defaultValue={row.work ?? ""}
                         className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base"
                       />
-                      <button className="mt-2 min-h-[44px] rounded-full border border-ink/20 bg-paper px-5 text-sm font-semibold">Save past work</button>
+                      <button className="mt-2 min-h-[44px] rounded-full border border-ink/20 bg-paper px-5 text-sm font-semibold">Save</button>
                       {row.age < 18 && <p className="mt-2 text-sm text-char/70">Under 18, so not shown on the website.</p>}
                     </form>
                   )}
