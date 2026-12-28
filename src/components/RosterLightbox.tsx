@@ -186,10 +186,14 @@ export default function RosterLightbox({
               <span>{entry.category}</span>
               <span aria-hidden="true">·</span>
               <span>{entry.location}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                {String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}
-              </span>
+              {entries.length > 1 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    {String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}
+                  </span>
+                </>
+              )}
             </div>
 
             <button
@@ -202,13 +206,13 @@ export default function RosterLightbox({
             </button>
           </div>
 
-          <h3 className="mt-2 font-serif text-2xl lg:mt-4 lg:text-3xl font-semibold leading-[1.02] tracking-tight md:text-5xl">
+          <h3 className="mt-2 font-serif text-2xl lg:mt-4 lg:text-3xl font-semibold leading-[1.02] tracking-tight">
             {entry.talentName}
           </h3>
           <p className="mt-2 hidden text-sm text-char/75 lg:block">{entry.credits}</p>
           <p className="mt-3 text-sm lg:mt-5 lg:text-[15px] leading-relaxed text-ink/90">{entry.caption}</p>
 
-          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-ink/10 pt-4 lg:mt-7 lg:gap-y-5 lg:pt-6">
+          <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-6 gap-y-3 border-t border-ink/10 pt-4 lg:mt-7 lg:gap-y-5 lg:pt-6">
             {[
               ["Height", entry.specs.height],
               ["Eyes", entry.specs.eyes],
@@ -246,24 +250,26 @@ export default function RosterLightbox({
             </a>
           </div>
 
-          <div className="mx-auto flex items-center gap-2 lg:mx-0">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous item"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-150 hover:bg-ink hover:text-cream"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next item"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-150 hover:bg-ink hover:text-cream"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          {entries.length > 1 && (
+            <div className="mx-auto flex items-center gap-2 lg:mx-0">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous item"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-150 hover:bg-ink hover:text-cream"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next item"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-150 hover:bg-ink hover:text-cream"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

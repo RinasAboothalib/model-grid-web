@@ -166,7 +166,7 @@ export default function App({ models }: { models: PublicModel[] }) {
         />
 
         <RosterLightbox
-          entries={ALL_ENTRIES}
+          entries={ALL_ENTRIES.slice(0, 1)}
           activeId={lightboxState.id}
           originRect={lightboxState.rect}
           onClose={() => setLightboxState({ id: null })}
