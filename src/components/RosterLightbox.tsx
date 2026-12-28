@@ -144,6 +144,8 @@ export default function RosterLightbox({
       >
         <img
           src={entry.src}
+          // The picture itself must not close the card; the space around it still does.
+          onClick={(e) => e.stopPropagation()}
           alt={entry.talentName}
           referrerPolicy="no-referrer"
           className={
