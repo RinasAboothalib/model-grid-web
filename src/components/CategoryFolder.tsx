@@ -104,7 +104,7 @@ export default function CategoryFolder({ models }: { models: PublicModel[] }) {
                 onOpenChange={(next) => setOpenId(next ? model.id : null)}
                 paper="#fffdf9"
                 background="transparent"
-                height={isOpen ? "max(440px, min(max(80svh, 600px), 80vw, 780px))" : "min(440px, 100vw)"}
+                height={isOpen ? "max(440px, min(max(80svh, 600px), 80vw, 780px))" : "min(440px, 82vw)"}
                 page={
                   <ModelFile
                     model={model}

@@ -106,7 +106,7 @@ export default function InquiryDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Model Grid Casting & Applications"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-3 sm:p-6"
       onClick={onClose}
     >
       <aside

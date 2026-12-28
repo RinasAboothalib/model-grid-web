@@ -39,7 +39,7 @@ export function useSmoothScroll() {
 }
 
 /**
- * Syncs Lenis inertial wheel scrolling (lerp: 0.11) with GSAP's ticker & ScrollTrigger,
+ * Syncs Lenis inertial wheel scrolling (lerp: 0.14) with GSAP's ticker & ScrollTrigger,
  * matching the liquid scroll responsiveness of acetle.vercel.app.
  */
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
@@ -53,7 +53,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     const lenis = new Lenis({
-      lerp: 0.068,
+      lerp: 0.14,
       wheelMultiplier: 0.92,
       touchMultiplier: 1.35,
       smoothWheel: true,

@@ -310,7 +310,7 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
                     onOpenChange={() => setOpenSlug(folder.slug)}
                     paper="#fffdf9"
                     background="transparent"
-                    height="min(440px, 100vw)"
+                    height="min(440px, 82vw)"
                   />
                 </div>
               </ViewTransition>

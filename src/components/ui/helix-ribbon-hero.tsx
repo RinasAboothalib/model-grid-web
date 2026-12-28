@@ -80,7 +80,7 @@ const CSS = [
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--flow-fg,var(--hrh-fg));background:transparent;--hrh-g:clamp(16px,2.2vw,32px);font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-video{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}",
   ".hrh-video::after{content:'';position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(rgba(23,18,15,.7),rgba(23,18,15,.35) 55%,transparent)}",
-  ".hrh-video~* :is(a,p,.hrh-line,.hrh-cta){text-shadow:0 1px 3px rgba(23,18,15,.6),0 2px 18px rgba(23,18,15,.45)}",
+  ".hrh-video~* :is(a,p,.hrh-line,.hrh-cta){text-shadow:0 1px 3px rgba(23,18,15,.65)}",
   ".hrh-video~* .hrh-brand-logo{filter:drop-shadow(0 1px 4px rgba(23,18,15,.7))}",
   ".hrh-video video{width:100%;height:100%;object-fit:cover}",
   ".hrh-view{position:absolute;inset:0;z-index:2;pointer-events:none;perspective-origin:50% 50%}",
@@ -139,9 +139,8 @@ const CSS = [
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
   "@keyframes hrh-pin-in{from{opacity:0;transform:translate3d(0,18px,0) scale(.9)}to{opacity:1;transform:none}}",
   "@media (max-width:767px){.hrh-links{display:none}}",
-  "@media (max-width:639px){.hrh-pin-1,.hrh-pin-3,.hrh-pin-4,.hrh-pin-6{display:none}.hrh-pin-0,.hrh-pin-2{left:9%}.hrh-pin-5,.hrh-pin-7{right:9%}.hrh-pin-0,.hrh-pin-5{width:88px;top:13%}.hrh-pin-2,.hrh-pin-7{width:88px;top:auto;bottom:33%}}",
   ".hrh-actions{display:none}",
-  "@media (max-width:767px){.hrh-root{height:auto !important}.hrh-bio{text-align:center;max-width:28em;margin:0 auto;font-size:14px;font-weight:400;opacity:.9}.hrh-foot{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.hrh-actions{display:grid;gap:10px}.hrh-actions button{min-height:50px;border-radius:999px;font:600 13px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(247,242,234,.55);background:transparent;color:inherit}.hrh-actions button:first-child{background:#F7F2EA;border-color:#F7F2EA;color:#C8184F}}",
+  "@media (max-width:767px){.hrh-pins{display:none}.hrh-root{height:auto !important}.hrh-bio{text-align:center;max-width:28em;margin:0 auto;font-size:14px;font-weight:400;opacity:.9}.hrh-foot{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.hrh-actions{display:grid;gap:10px}.hrh-actions button{min-height:50px;border-radius:999px;font:600 13px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(247,242,234,.55);background:transparent;color:inherit}.hrh-actions button:first-child{background:#F7F2EA;border-color:#F7F2EA;color:#C8184F}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port-inner,.hrh-root[data-ready=true] .hrh-fade,.hrh-root[data-ready=true] .hrh-pin-in{animation:none}}",
 ].join("\n")
 
@@ -517,7 +516,12 @@ export default function HelixRibbonHero({
               ref={(el) => {
                 if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
                 el.muted = true
-                el.play().catch(() => {})
+                const seen = new IntersectionObserver(([entry]) => {
+                  if (entry.isIntersecting) el.play().catch(() => {})
+                  else el.pause()
+                })
+                seen.observe(el)
+                return () => seen.disconnect()
               }}
               poster={video.poster}
               muted
