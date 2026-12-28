@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 
-type Model = { id: string; full_name: string; category: string; photo: string }
+type Model = { id: string; full_name: string; role: string; photo: string }
 
 export default function ModelList({ models, selected }: { models: Model[]; selected: string }) {
   const [search, setSearch] = useState("")
@@ -37,7 +37,7 @@ export default function ModelList({ models, selected }: { models: Model[]; selec
             <img src={m.photo} alt="" className="h-10 w-10 shrink-0 rounded-full bg-ink/10 object-cover object-top" />
             <span className="min-w-0 whitespace-nowrap xl:whitespace-normal">
               {m.full_name}
-              <span className="block text-xs font-normal opacity-75">{m.category === "influencer" ? "Influencer" : "Model"}</span>
+              <span className="block text-xs font-normal opacity-75">{m.role}</span>
             </span>
           </Link>
         ))}

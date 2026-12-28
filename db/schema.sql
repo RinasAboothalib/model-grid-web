@@ -1,6 +1,7 @@
 -- Safe to run more than once: npm run db:setup
 
-CREATE TABLE IF NOT EXISTS applications (
+-- Everyone who has signed up or been added: details that are true whatever they are booked as.
+CREATE TABLE IF NOT EXISTS people (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name        text NOT NULL,
   phone            text NOT NULL,
@@ -11,34 +12,46 @@ CREATE TABLE IF NOT EXISTS applications (
   height_cm        smallint NOT NULL CHECK (height_cm BETWEEN 90 AND 230),
   dress_size       text NOT NULL,
   shoot_preference text NOT NULL CHECK (shoot_preference IN ('fashion', 'commercial', 'both')),
-  status           text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'approved', 'rejected')),
-  created_at       timestamptz NOT NULL DEFAULT now(),
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
 
--- Which public folder an approved person appears in.
-ALTER TABLE applications ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'model' CHECK (category IN ('model', 'influencer'));
-
--- Past jobs shown in the public lookbook, one per line. Staff fill this in.
-ALTER TABLE applications ADD COLUMN IF NOT EXISTS work text NOT NULL DEFAULT '';
-
-CREATE INDEX IF NOT EXISTS applications_status_created ON applications (status, created_at DESC);
-
-CREATE TABLE IF NOT EXISTS application_photos (
-  id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  application_id uuid NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
-  position       smallint NOT NULL,
-  s3_key         text NOT NULL UNIQUE,
-  size_bytes     integer NOT NULL,
-  created_at     timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (application_id, position)
+-- Where each person's sign-up has got to. Only approved people can be booked or shown.
+CREATE TABLE IF NOT EXISTS applications (
+  person_id  uuid PRIMARY KEY REFERENCES people (id) ON DELETE CASCADE,
+  status     text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'approved', 'rejected')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- Extra social links; Instagram and TikTok stay on applications because every applicant answers them.
+CREATE INDEX IF NOT EXISTS applications_by_status ON applications (status, created_at DESC);
+
+-- Who is a model and who is an influencer. Someone who is both has a row in each.
+-- past_work is shown on the website, one job per line.
+CREATE TABLE IF NOT EXISTS models (
+  person_id uuid PRIMARY KEY REFERENCES people (id) ON DELETE CASCADE,
+  past_work text NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS influencers (
+  person_id uuid PRIMARY KEY REFERENCES people (id) ON DELETE CASCADE,
+  past_work text NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS photos (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  person_id  uuid NOT NULL REFERENCES people (id) ON DELETE CASCADE,
+  position   smallint NOT NULL,
+  s3_key     text NOT NULL UNIQUE,
+  size_bytes integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (person_id, position)
+);
+
+-- Extra social links; Instagram and TikTok stay on people because every applicant answers them.
 CREATE TABLE IF NOT EXISTS social_links (
-  application_id uuid NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
-  url            text NOT NULL,
-  PRIMARY KEY (application_id, url)
+  person_id uuid NOT NULL REFERENCES people (id) ON DELETE CASCADE,
+  url       text NOT NULL,
+  PRIMARY KEY (person_id, url)
 );
 
 CREATE TABLE IF NOT EXISTS booking_requests (
@@ -60,7 +73,6 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 );
 
 -- One row per shoot. Who is on it lives in shoot_people, so shoot details are stored once.
--- A database made before this split needs scripts/normalize-shoots.mjs run once.
 CREATE TABLE IF NOT EXISTS shoots (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   day        date NOT NULL,
@@ -72,10 +84,10 @@ CREATE TABLE IF NOT EXISTS shoots (
 );
 
 CREATE TABLE IF NOT EXISTS shoot_people (
-  shoot_id       uuid NOT NULL REFERENCES shoots (id) ON DELETE CASCADE,
-  application_id uuid NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
-  PRIMARY KEY (shoot_id, application_id)
+  shoot_id  uuid NOT NULL REFERENCES shoots (id) ON DELETE CASCADE,
+  person_id uuid NOT NULL REFERENCES people (id) ON DELETE CASCADE,
+  PRIMARY KEY (shoot_id, person_id)
 );
 
 CREATE INDEX IF NOT EXISTS shoots_day ON shoots (day);
-CREATE INDEX IF NOT EXISTS shoot_people_person ON shoot_people (application_id);
+CREATE INDEX IF NOT EXISTS shoot_people_person ON shoot_people (person_id);

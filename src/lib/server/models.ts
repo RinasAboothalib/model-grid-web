@@ -20,26 +20,31 @@ const SAMPLES: PublicModel[] = Array.from({ length: 12 }, (_, i) => ({
   links: socialLinks("modelgridlk", "", []),
 }))
 
-/** Approved adults for the public lookbook. First name only; social links are public, contact details and age never leave the server. */
+/** One entry per folder, so someone who is both appears in each. Approved adults for the public lookbook. First name only; social links are public, contact details and age never leave the server. */
 export async function getApprovedModels(): Promise<PublicModel[]> {
   try {
     // shortcut: newest 200 across both folders, add paging when the roster outgrows it
     const rows = await db()`
-      SELECT a.*, ARRAY(SELECT s3_key FROM application_photos p WHERE p.application_id = a.id ORDER BY position) AS keys,
-             ARRAY(SELECT url FROM social_links l WHERE l.application_id = a.id ORDER BY url) AS links
-      FROM applications a WHERE status = 'approved' AND age >= 18
-      ORDER BY created_at DESC LIMIT 200`
+      SELECT pe.*, role.category, role.past_work,
+             ARRAY(SELECT s3_key FROM photos p WHERE p.person_id = pe.id ORDER BY position) AS keys,
+             ARRAY(SELECT url FROM social_links l WHERE l.person_id = pe.id ORDER BY url) AS links
+      FROM people pe
+      JOIN applications a ON a.person_id = pe.id AND a.status = 'approved'
+      JOIN (SELECT person_id, past_work, 'model' AS category FROM models
+            UNION ALL SELECT person_id, past_work, 'influencer' FROM influencers) role ON role.person_id = pe.id
+      WHERE pe.age >= 18
+      ORDER BY a.created_at DESC LIMIT 200`
     if (rows.length === 0) return SAMPLES
     return await Promise.all(
       rows.map(async (row) => ({
         id: row.id,
-        category: row.category ?? "model",
+        category: row.category,
         name: row.full_name.trim().split(/\s+/)[0],
         heightCm: row.height_cm,
         dressSize: row.dress_size,
         links: socialLinks(row.instagram, row.tiktok, row.links),
         shoots: SHOOTS[row.shoot_preference],
-        work: String(row.work ?? "").split("\n").map((line) => line.trim()).filter(Boolean),
+        work: String(row.past_work).split("\n").map((line) => line.trim()).filter(Boolean),
         // Long enough for a tab left open; the bucket stays private.
         photos: await Promise.all((row.keys as string[]).map((key) => photoUrl(key, 6 * 3600))),
       })),

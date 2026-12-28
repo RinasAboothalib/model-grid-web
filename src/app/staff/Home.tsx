@@ -41,24 +41,29 @@ export default async function Home() {
   try {
     const sql = db()
     ;[shoots, signups, requests, team, months, booked] = await Promise.all([
-      sql`SELECT s.id, string_agg(a.full_name, ', ' ORDER BY a.full_name) AS name,
-                 (array_agg((SELECT s3_key FROM application_photos p WHERE p.application_id = a.id ORDER BY position LIMIT 1) ORDER BY a.full_name))[1] AS key,
+      sql`SELECT s.id, string_agg(pe.full_name, ', ' ORDER BY pe.full_name) AS name,
+                 (array_agg((SELECT s3_key FROM photos p WHERE p.person_id = pe.id ORDER BY position LIMIT 1) ORDER BY pe.full_name))[1] AS key,
                  s.day = (now() AT TIME ZONE 'Asia/Colombo')::date AS today, s.day::timestamp AS day, to_char(s.starts_at, 'HH24:MI') AS time, s.client, count(*) OVER ()::int AS total
           FROM shoots s
           JOIN shoot_people sp ON sp.shoot_id = s.id
-          JOIN applications a ON a.id = sp.application_id AND a.status = 'approved'
+          JOIN people pe ON pe.id = sp.person_id
+          JOIN applications a ON a.person_id = pe.id AND a.status = 'approved'
           WHERE s.day >= (now() AT TIME ZONE 'Asia/Colombo')::date
           GROUP BY s.id ORDER BY s.day, s.starts_at NULLS FIRST LIMIT 5`,
-      sql`SELECT id, full_name AS name, status, created_at, count(*) OVER ()::int AS total,
-             (SELECT s3_key FROM application_photos p WHERE p.application_id = applications.id ORDER BY position LIMIT 1) AS key FROM applications WHERE status IN ('new', 'contacted') ORDER BY created_at DESC LIMIT 5`,
+      sql`SELECT pe.id, pe.full_name AS name, a.status, a.created_at, count(*) OVER ()::int AS total,
+                 (SELECT s3_key FROM photos p WHERE p.person_id = pe.id ORDER BY position LIMIT 1) AS key
+          FROM applications a JOIN people pe ON pe.id = a.person_id
+          WHERE a.status IN ('new', 'contacted') ORDER BY a.created_at DESC LIMIT 5`,
       sql`SELECT id, name, contact, created_at, count(*) OVER ()::int AS total FROM booking_requests WHERE status <> 'closed' ORDER BY created_at DESC LIMIT 5`,
-      sql`SELECT id, full_name AS name, category, (SELECT s3_key FROM application_photos p WHERE p.application_id = applications.id ORDER BY position LIMIT 1) AS key FROM applications WHERE status = 'approved' ORDER BY full_name LIMIT 12`,
+      sql`SELECT pe.id, pe.full_name AS name, (SELECT s3_key FROM photos p WHERE p.person_id = pe.id ORDER BY position LIMIT 1) AS key
+          FROM applications a JOIN people pe ON pe.id = a.person_id
+          WHERE a.status = 'approved' ORDER BY pe.full_name LIMIT 12`,
       sql`SELECT to_char(m, 'Mon') AS month, count(s.id)::int AS n
           FROM generate_series(date_trunc('month', now() AT TIME ZONE 'Asia/Colombo') - interval '4 months',
                                date_trunc('month', now() AT TIME ZONE 'Asia/Colombo') + interval '1 month', interval '1 month') m
           LEFT JOIN shoots s ON date_trunc('month', s.day::timestamp) = m
           GROUP BY m ORDER BY m`,
-      sql`SELECT sp.application_id AS id, to_char(s.day, 'YYYY-MM-DD') AS day
+      sql`SELECT sp.person_id AS id, to_char(s.day, 'YYYY-MM-DD') AS day
           FROM shoots s JOIN shoot_people sp ON sp.shoot_id = s.id
           WHERE s.day BETWEEN (now() AT TIME ZONE 'Asia/Colombo')::date AND (now() AT TIME ZONE 'Asia/Colombo')::date + 6`,
     ])

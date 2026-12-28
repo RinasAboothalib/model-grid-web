@@ -32,24 +32,41 @@ export async function logout() {
 
 export async function setApplicationStatus(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
-  await db()`UPDATE applications SET status = ${String(form.get("status"))}, updated_at = now() WHERE id = ${String(form.get("id"))}`
+  const sql = db()
+  const id = String(form.get("id"))
+  const status = String(form.get("status"))
+  await sql.transaction([
+    sql`UPDATE applications SET status = ${status}, updated_at = now() WHERE person_id = ${id}`,
+    // Newly approved people start as models; staff can change that in the details.
+    sql`INSERT INTO models (person_id)
+        SELECT person_id FROM applications WHERE person_id = ${id} AND status = 'approved'
+          AND NOT EXISTS (SELECT 1 FROM influencers WHERE person_id = ${id})
+        ON CONFLICT DO NOTHING`,
+  ])
   revalidatePath("/staff")
 }
 
-/** What the public file shows: folder, past work (one job per line) and extra social links. */
-export async function setModelWork(form: FormData) {
+/** What the public file shows: model, influencer or both, past work (one job per line) and social links. */
+export async function saveDetails(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
-  const work = String(form.get("work") ?? "").replace(/\r/g, "").trim().slice(0, 2000)
-  const category = form.get("category") === "influencer" ? "influencer" : "model"
+  const work = (name: string) => String(form.get(name) ?? "").replace(/\r/g, "").trim().slice(0, 2000)
+  const influencer = form.has("influencer")
+  const model = form.has("model") || !influencer // everyone approved is at least one of the two
   const id = String(form.get("id"))
   const { links } = parseLinks(String(form.get("links") ?? ""))
   const instagram = String(form.get("instagram") ?? "").trim().slice(0, 200)
   const tiktok = String(form.get("tiktok") ?? "").trim().slice(0, 200)
   const sql = db()
   await sql.transaction([
-    sql`UPDATE applications SET instagram = ${instagram}, tiktok = ${tiktok}, work = ${work}, category = ${category}, updated_at = now() WHERE id = ${id}`,
-    sql`DELETE FROM social_links WHERE application_id = ${id}`,
-    ...links.slice(0, MAX_LINKS).map((url) => sql`INSERT INTO social_links (application_id, url) VALUES (${id}, ${url})`),
+    sql`UPDATE people SET instagram = ${instagram}, tiktok = ${tiktok}, updated_at = now() WHERE id = ${id}`,
+    model
+      ? sql`INSERT INTO models VALUES (${id}, ${work("model_work")}) ON CONFLICT (person_id) DO UPDATE SET past_work = EXCLUDED.past_work`
+      : sql`DELETE FROM models WHERE person_id = ${id}`,
+    influencer
+      ? sql`INSERT INTO influencers VALUES (${id}, ${work("influencer_work")}) ON CONFLICT (person_id) DO UPDATE SET past_work = EXCLUDED.past_work`
+      : sql`DELETE FROM influencers WHERE person_id = ${id}`,
+    sql`DELETE FROM social_links WHERE person_id = ${id}`,
+    ...links.slice(0, MAX_LINKS).map((url) => sql`INSERT INTO social_links (person_id, url) VALUES (${id}, ${url})`),
   ])
   revalidatePath("/staff")
 }
@@ -74,13 +91,13 @@ export async function addShoot(form: FormData) {
   // shortcut: overlapping shoots aren't blocked (the day's list shows them), add a check if double bookings happen.
   // One statement, so a shoot is never saved without its people.
   await db()`
-    WITH chosen AS (SELECT id FROM applications WHERE id = ANY(${people}::uuid[]) AND status = 'approved'),
+    WITH chosen AS (SELECT person_id FROM applications WHERE person_id = ANY(${people}::uuid[]) AND status = 'approved'),
     shoot AS (
       INSERT INTO shoots (day, starts_at, ends_at, client, notes)
       SELECT ${day}::date, ${time || null}::time, ${end || null}::time, ${client}, ${notes} WHERE EXISTS (SELECT 1 FROM chosen)
       RETURNING id
     )
-    INSERT INTO shoot_people (shoot_id, application_id) SELECT shoot.id, chosen.id FROM shoot, chosen`
+    INSERT INTO shoot_people (shoot_id, person_id) SELECT shoot.id, chosen.person_id FROM shoot, chosen`
   revalidatePath("/staff/calendar")
 }
 
@@ -92,7 +109,7 @@ export async function removeShoot(form: FormData) {
   const person = form.get("person")
   if (person) {
     await sql.transaction([
-      sql`DELETE FROM shoot_people WHERE shoot_id = ${id} AND application_id = ${String(person)}`,
+      sql`DELETE FROM shoot_people WHERE shoot_id = ${id} AND person_id = ${String(person)}`,
       sql`DELETE FROM shoots WHERE id = ${id} AND NOT EXISTS (SELECT 1 FROM shoot_people WHERE shoot_id = ${id})`,
     ])
   } else {

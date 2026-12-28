@@ -23,11 +23,11 @@ export async function POST(request: Request) {
   const key = `applications/${id}/${position}-${randomUUID()}.webp`
   try {
     const sql = db()
-    const [old] = await sql`SELECT s3_key FROM application_photos WHERE application_id = ${id} AND position = ${position}`
+    const [old] = await sql`SELECT s3_key FROM photos WHERE person_id = ${id} AND position = ${position}`
     await putPhoto(key, webp)
     await sql`
-      INSERT INTO application_photos (application_id, position, s3_key, size_bytes) VALUES (${id}, ${position}, ${key}, ${webp.length})
-      ON CONFLICT (application_id, position) DO UPDATE SET s3_key = EXCLUDED.s3_key, size_bytes = EXCLUDED.size_bytes`
+      INSERT INTO photos (person_id, position, s3_key, size_bytes) VALUES (${id}, ${position}, ${key}, ${webp.length})
+      ON CONFLICT (person_id, position) DO UPDATE SET s3_key = EXCLUDED.s3_key, size_bytes = EXCLUDED.size_bytes`
     // The old file goes last, once nothing points at it.
     if (old) await deletePhoto(old.s3_key).catch((error) => console.error("Old photo not deleted", error))
   } catch (error) {

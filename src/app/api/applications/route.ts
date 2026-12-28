@@ -45,12 +45,14 @@ export async function POST(request: Request) {
     const sql = db()
     await Promise.all(photos.map((bytes, i) => putPhoto(keys[i], bytes)))
     await sql.transaction([
-      sql`INSERT INTO applications (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference, status)
+      sql`INSERT INTO people (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference)
           VALUES (${id}, ${data.fullName}, ${data.phone}, ${data.instagram}, ${data.tiktok}, ${Number(data.age)},
-                  ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference}, ${staff ? "approved" : "new"})`,
-      ...parseLinks(data.links).links.map((url) => sql`INSERT INTO social_links (application_id, url) VALUES (${id}, ${url})`),
+                  ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference})`,
+      sql`INSERT INTO applications (person_id, status) VALUES (${id}, ${staff ? "approved" : "new"})`,
+      ...(staff ? [sql`INSERT INTO models (person_id) VALUES (${id})`] : []),
+      ...parseLinks(data.links).links.map((url) => sql`INSERT INTO social_links (person_id, url) VALUES (${id}, ${url})`),
       ...photos.map(
-        (bytes, i) => sql`INSERT INTO application_photos (application_id, position, s3_key, size_bytes)
+        (bytes, i) => sql`INSERT INTO photos (person_id, position, s3_key, size_bytes)
                           VALUES (${id}, ${i + 1}, ${keys[i]}, ${bytes.length})`,
       ),
     ])

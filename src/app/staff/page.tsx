@@ -8,7 +8,7 @@ import Home from "./Home"
 import PhotoEditor from "./PhotoEditor"
 import Shell from "./Shell"
 import SubmitButton from "./SubmitButton"
-import { login, setApplicationStatus, setBookingStatus, setModelWork } from "./actions"
+import { login, setApplicationStatus, setBookingStatus, saveDetails } from "./actions"
 
 export const metadata: Metadata = { title: "Staff | Model Grid", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
@@ -138,15 +138,20 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         : tab === "bookings"
         ? await sql`SELECT * FROM booking_requests WHERE ${needle} = '' OR strpos(lower(name), ${needle}) > 0 ORDER BY created_at DESC LIMIT ${PAGE + 1} OFFSET ${offset}`
         : await sql`
-            SELECT a.*, ARRAY(SELECT coalesce(p.s3_key, '') FROM generate_series(1, 4) n
-                         LEFT JOIN application_photos p ON p.application_id = a.id AND p.position = n ORDER BY n) AS keys,
+            SELECT pe.*, a.status, a.created_at, m.past_work AS model_work, i.past_work AS influencer_work,
+                   ARRAY(SELECT coalesce(p.s3_key, '') FROM generate_series(1, 4) n
+                         LEFT JOIN photos p ON p.person_id = pe.id AND p.position = n ORDER BY n) AS keys,
                    (SELECT coalesce(json_agg(json_build_object('id', s.id, 'client', s.client, 'day', s.day, 'done', s.day < (now() AT TIME ZONE 'Asia/Colombo')::date) ORDER BY s.day DESC), '[]')
-                    FROM shoots s JOIN shoot_people sp ON sp.shoot_id = s.id WHERE sp.application_id = a.id) AS shoots,
-                   ARRAY(SELECT url FROM social_links l WHERE l.application_id = a.id ORDER BY url) AS links
-            FROM applications a WHERE status = ANY(${STATUSES[tab]})
-              AND (${type} = '' OR a.category = ${type})
-              AND (${needle} = '' OR strpos(lower(a.full_name), ${needle}) > 0)
-            ORDER BY created_at DESC LIMIT ${PAGE + 1} OFFSET ${offset}`
+                    FROM shoots s JOIN shoot_people sp ON sp.shoot_id = s.id WHERE sp.person_id = pe.id) AS shoots,
+                   ARRAY(SELECT url FROM social_links l WHERE l.person_id = pe.id ORDER BY url) AS links
+            FROM people pe
+            JOIN applications a ON a.person_id = pe.id
+            LEFT JOIN models m ON m.person_id = pe.id
+            LEFT JOIN influencers i ON i.person_id = pe.id
+            WHERE a.status = ANY(${STATUSES[tab]})
+              AND (${type} = '' OR (${type} = 'model' AND m.person_id IS NOT NULL) OR (${type} = 'influencer' AND i.person_id IS NOT NULL))
+              AND (${needle} = '' OR strpos(lower(pe.full_name), ${needle}) > 0)
+            ORDER BY a.created_at DESC LIMIT ${PAGE + 1} OFFSET ${offset}`
   } catch (error) {
     console.error("Dashboard query failed", error)
     failed = true
@@ -238,7 +243,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             ) : (
               <>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                  {[tab === "available" && (row.category === "influencer" ? "Influencer" : "Model"), `${row.height_cm} cm`, `Size ${row.dress_size}`, row.shoot_preference]
+                  {[row.model_work !== null && "Model", row.influencer_work !== null && "Influencer", `${row.height_cm} cm`, `Size ${row.dress_size}`, row.shoot_preference]
                     .filter(Boolean)
                     .map((chip) => (
                       <span key={String(chip)} className="rounded-full bg-white/70 px-3 py-1 capitalize">
@@ -302,27 +307,23 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                     </ul>
                   </section>
                   {row.status === "approved" && (
-                    <form action={setModelWork} className="mt-4">
+                    <form action={saveDetails} className="mt-4">
                       <input type="hidden" name="id" value={row.id} />
-                      <label htmlFor={`category-${row.id}`} className="mr-3 text-sm font-medium">
-                        Folder
-                      </label>
-                      <select id={`category-${row.id}`} name="category" defaultValue={row.category} className="mb-3 min-h-[44px] rounded-xl border border-ink/20 px-4 text-base">
-                        <option value="model">Models</option>
-                        <option value="influencer">Influencers</option>
-                      </select>
-                      <br />
-                      <label htmlFor={`work-${row.id}`} className="text-sm font-medium">
-                        Past work (public, one job per line)
-                      </label>
-                      <textarea
-                        id={`work-${row.id}`}
-                        name="work"
-                        rows={4}
-                        maxLength={2000}
-                        defaultValue={row.work ?? ""}
-                        className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base"
-                      />
+                      {[
+                        { name: "model", label: "Model", work: row.model_work },
+                        { name: "influencer", label: "Influencer", work: row.influencer_work },
+                      ].map((role) => (
+                        <fieldset key={role.name} className="group/role mb-3">
+                          <label className="flex min-h-[44px] items-center gap-3 text-sm font-medium">
+                            <input type="checkbox" name={role.name} defaultChecked={role.work !== null} className="h-5 w-5 accent-mag" />
+                            {role.label}
+                          </label>
+                          <label className="hidden text-sm font-medium group-has-[:checked]/role:block">
+                            Past work as {role.name} (public, one job per line)
+                            <textarea name={`${role.name}_work`} rows={3} maxLength={2000} defaultValue={role.work ?? ""} className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base font-normal" />
+                          </label>
+                        </fieldset>
+                      ))}
                       <div className="mt-3 grid grid-cols-2 gap-3 text-sm font-medium">
                         <label>
                           Instagram

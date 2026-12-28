@@ -23,17 +23,25 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   let selected: Row | undefined
   try {
     const sql = db()
-    models = await sql`SELECT id, full_name, category, (SELECT s3_key FROM application_photos p WHERE p.application_id = applications.id ORDER BY position LIMIT 1) AS key FROM applications WHERE status = 'approved' ORDER BY full_name`
+    models = await sql`
+      SELECT pe.id, pe.full_name, concat_ws(' & ', CASE WHEN m.person_id IS NOT NULL THEN 'Model' END, CASE WHEN i.person_id IS NOT NULL THEN 'Influencer' END) AS role,
+             (SELECT s3_key FROM photos p WHERE p.person_id = pe.id ORDER BY position LIMIT 1) AS key
+      FROM people pe
+      JOIN applications a ON a.person_id = pe.id AND a.status = 'approved'
+      LEFT JOIN models m ON m.person_id = pe.id
+      LEFT JOIN influencers i ON i.person_id = pe.id
+      ORDER BY pe.full_name`
     models = await Promise.all(models.map(async (m, i) => ({ ...m, photo: await avatarUrl(m.key, i) })))
     selected = models.find((m) => m.id === params.model)
     // Everyone's shoots, even for one model: the booking form needs to show who is busy.
     // shortcut: loads a year back and everything ahead, fetch by visible range if that gets slow.
     shoots = (await sql`
-      SELECT s.id, a.id AS "modelId", a.full_name AS model, a.category = 'influencer' AS influencer,
+      SELECT s.id, pe.id AS "modelId", pe.full_name AS model, NOT EXISTS (SELECT 1 FROM models m WHERE m.person_id = pe.id) AS influencer,
              to_char(s.day, 'YYYY-MM-DD') AS day, to_char(s.starts_at, 'HH24:MI') AS start, to_char(s.ends_at, 'HH24:MI') AS "end", s.client, s.notes
       FROM shoots s
       JOIN shoot_people sp ON sp.shoot_id = s.id
-      JOIN applications a ON a.id = sp.application_id AND a.status = 'approved'
+      JOIN people pe ON pe.id = sp.person_id
+      JOIN applications a ON a.person_id = pe.id AND a.status = 'approved'
       WHERE s.day > ${today}::date - 365
       ORDER BY s.day, s.starts_at NULLS FIRST`) as Shoot[]
   } catch (error) {
