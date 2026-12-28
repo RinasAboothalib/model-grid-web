@@ -51,3 +51,24 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   hits      integer NOT NULL,
   resets_at timestamptz NOT NULL
 );
+
+-- One row per shoot. Who is on it lives in shoot_people, so shoot details are stored once.
+-- A database made before this split needs scripts/normalize-shoots.mjs run once.
+CREATE TABLE IF NOT EXISTS shoots (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  day        date NOT NULL,
+  starts_at  time,
+  ends_at    time,
+  client     text NOT NULL,
+  notes      text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS shoot_people (
+  shoot_id       uuid NOT NULL REFERENCES shoots (id) ON DELETE CASCADE,
+  application_id uuid NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
+  PRIMARY KEY (shoot_id, application_id)
+);
+
+CREATE INDEX IF NOT EXISTS shoots_day ON shoots (day);
+CREATE INDEX IF NOT EXISTS shoot_people_person ON shoot_people (application_id);

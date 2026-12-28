@@ -211,3 +211,23 @@ body {
     animation: none !important;
   }
 }
+
+/* The dashboard uses one font everywhere, including inside shared form components. */
+.staff * { font-family: inherit; }
+
+/* FullCalendar, restyled for the dashboard. */
+.staff .fc { --fc-border-color: rgba(18,18,18,.07); --fc-today-bg-color: rgba(200,24,79,.06); --fc-now-indicator-color: #c8184f; --fc-page-bg-color: #fff; }
+.staff .fc .fc-toolbar { flex-wrap: wrap; gap: 8px; }
+.staff .fc .fc-toolbar-title { display: inline; margin-right: 12px; font-size: 1.35rem; font-weight: 700; vertical-align: middle; }
+.staff .fc .fc-toolbar-chunk > .fc-button-group, .staff .fc .fc-toolbar-chunk > .fc-button { vertical-align: middle; }
+.staff .fc .fc-button { border: 0; border-radius: 999px !important; margin-left: 4px; padding: 8px 16px; background: rgba(255,255,255,.55); color: #121212; font-weight: 600; box-shadow: none; }
+.staff .fc .fc-button-primary:not(:disabled).fc-button-active, .staff .fc .fc-button-primary:not(:disabled):active { background: #C8184F; color: #F7F2EA; }
+.staff .fc .fc-button:disabled { opacity: .5; }
+.staff .fc .fc-view-harness { overflow: hidden; border-radius: 20px; background: #fff; }
+.staff .fc .fc-scrollgrid { border: 0; }
+.staff .fc .fc-col-header-cell { padding: 8px 0; font-weight: 600; }
+.staff .fc .fc-timegrid-slot { height: 2.4em; }
+.staff .fc .fc-timegrid-axis, .staff .fc .fc-timegrid-slot-label { color: rgba(18,18,18,.45); font-size: .75rem; }
+.staff .fc .fc-event { cursor: pointer; border: 0; border-radius: 12px; padding: 4px 6px; background: #F6D7E0; box-shadow: none; }
+.staff .fc .fc-event.influencer { background: #E9DFD0; }
+.staff .fc .fc-event-main, .staff .fc .fc-event-time, .staff .fc .fc-event-title { color: #17120F; font-weight: 600; }
