@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import { fieldError, readApplication, type Field } from "@/lib/application"
 import { isDay, validTimes } from "@/lib/calendar"
-import { MAX_LINKS, parseLinks } from "@/lib/social"
+import { parseLinks } from "@/lib/social"
 import { endSession, isStaff, credentialsMatch, startSession } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { allow } from "@/lib/server/rate-limit"
@@ -46,19 +47,24 @@ export async function setApplicationStatus(form: FormData) {
   revalidatePath("/staff")
 }
 
-/** What the public file shows: model, influencer or both, past work (one job per line) and social links. */
+/** Every detail of one person. Returns what to fix when something is refused. */
 export async function saveDetails(form: FormData) {
   if (!(await isStaff())) redirect("/staff")
   const work = (name: string) => String(form.get(name) ?? "").replace(/\r/g, "").trim().slice(0, 2000)
   const influencer = form.has("influencer")
   const model = form.has("model") || !influencer // everyone approved is at least one of the two
   const id = String(form.get("id"))
-  const { links } = parseLinks(String(form.get("links") ?? ""))
-  const instagram = String(form.get("instagram") ?? "").trim().slice(0, 200)
-  const tiktok = String(form.get("tiktok") ?? "").trim().slice(0, 200)
+  const data = readApplication((key) => String(form.get(key) ?? ""))
+  // Instagram and TikTok may be left empty here; sign-ups must answer them.
+  for (const field of (Object.keys(data) as Field[]).filter((f) => f !== "instagram" && f !== "tiktok")) {
+    const error = fieldError(field, data)
+    if (error) return error
+  }
   const sql = db()
   await sql.transaction([
-    sql`UPDATE people SET instagram = ${instagram}, tiktok = ${tiktok}, updated_at = now() WHERE id = ${id}`,
+    sql`UPDATE people SET full_name = ${data.fullName}, phone = ${data.phone}, age = ${Number(data.age)}, guardian_phone = ${data.guardianPhone},
+          height_cm = ${Number(data.height)}, dress_size = ${data.dressSize}, shoot_preference = ${data.shootPreference},
+          instagram = ${data.instagram}, tiktok = ${data.tiktok}, updated_at = now() WHERE id = ${id}`,
     model
       ? sql`INSERT INTO models VALUES (${id}, ${work("model_work")}) ON CONFLICT (person_id) DO UPDATE SET past_work = EXCLUDED.past_work`
       : sql`DELETE FROM models WHERE person_id = ${id}`,
@@ -66,7 +72,7 @@ export async function saveDetails(form: FormData) {
       ? sql`INSERT INTO influencers VALUES (${id}, ${work("influencer_work")}) ON CONFLICT (person_id) DO UPDATE SET past_work = EXCLUDED.past_work`
       : sql`DELETE FROM influencers WHERE person_id = ${id}`,
     sql`DELETE FROM social_links WHERE person_id = ${id}`,
-    ...links.slice(0, MAX_LINKS).map((url) => sql`INSERT INTO social_links (person_id, url) VALUES (${id}, ${url})`),
+    ...parseLinks(data.links).links.map((url) => sql`INSERT INTO social_links (person_id, url) VALUES (${id}, ${url})`),
   ])
   revalidatePath("/staff")
 }

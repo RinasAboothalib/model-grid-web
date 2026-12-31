@@ -7,13 +7,17 @@ CREATE TABLE IF NOT EXISTS people (
   phone            text NOT NULL,
   instagram        text NOT NULL,
   tiktok           text NOT NULL DEFAULT '',
-  age              smallint NOT NULL CHECK (age BETWEEN 5 AND 90),
+  age              smallint CHECK (age BETWEEN 5 AND 90),
   guardian_phone   text NOT NULL DEFAULT '',
-  height_cm        smallint NOT NULL CHECK (height_cm BETWEEN 90 AND 230),
+  height_cm        smallint CHECK (height_cm BETWEEN 90 AND 230),
   dress_size       text NOT NULL,
   shoot_preference text NOT NULL CHECK (shoot_preference IN ('fashion', 'commercial', 'both')),
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
+
+-- Staff can add someone before knowing these. Without an age they never show on the website.
+ALTER TABLE people ALTER COLUMN age DROP NOT NULL;
+ALTER TABLE people ALTER COLUMN height_cm DROP NOT NULL;
 
 -- Where each person's sign-up has got to. Only approved people can be booked or shown.
 CREATE TABLE IF NOT EXISTS applications (

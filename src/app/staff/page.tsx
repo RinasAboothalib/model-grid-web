@@ -4,11 +4,12 @@ import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { photoUrl } from "@/lib/server/s3"
 import { socialLinks } from "@/lib/social"
+import DetailsForm from "./DetailsForm"
 import Home from "./Home"
 import PhotoEditor from "./PhotoEditor"
 import Shell from "./Shell"
 import SubmitButton from "./SubmitButton"
-import { login, setApplicationStatus, setBookingStatus, saveDetails } from "./actions"
+import { login, setApplicationStatus, setBookingStatus } from "./actions"
 
 export const metadata: Metadata = { title: "Staff | Model Grid", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
@@ -243,7 +244,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             ) : (
               <>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                  {[row.model_work !== null && "Model", row.influencer_work !== null && "Influencer", `${row.height_cm} cm`, `Size ${row.dress_size}`, row.shoot_preference]
+                  {[row.model_work !== null && "Model", row.influencer_work !== null && "Influencer", row.height_cm !== null && `${row.height_cm} cm`, row.dress_size && `Size ${row.dress_size}`, (row.age === null || row.height_cm === null || !row.dress_size) && "Details missing", row.shoot_preference]
                     .filter(Boolean)
                     .map((chip) => (
                       <span key={String(chip)} className="rounded-full bg-white/70 px-3 py-1 capitalize">
@@ -278,19 +279,6 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                       ×
                     </button>
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 text-sm ">
-                    {[
-                      ["Age", row.age],
-                      ["Guardian", row.guardian_phone],
-                    ]
-                      .filter(([, v]) => v !== "")
-                      .map(([k, v]) => (
-                        <div key={k}>
-                          <dt className="text-xs uppercase tracking-wider text-char/70">{k}</dt>
-                          <dd className="break-all font-medium">{v}</dd>
-                        </div>
-                      ))}
-                  </dl>
                   <PhotoEditor id={row.id} name={row.full_name} photos={photos[i]} />
                   <section className="mt-4">
                     <h4 className="text-sm font-medium">Shoots</h4>
@@ -306,50 +294,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                       ))}
                     </ul>
                   </section>
-                  {row.status === "approved" && (
-                    <form action={saveDetails} className="mt-4">
-                      <input type="hidden" name="id" value={row.id} />
-                      {[
-                        { name: "model", label: "Model", work: row.model_work },
-                        { name: "influencer", label: "Influencer", work: row.influencer_work },
-                      ].map((role) => (
-                        <fieldset key={role.name} className="group/role mb-3">
-                          <label className="flex min-h-[44px] items-center gap-3 text-sm font-medium">
-                            <input type="checkbox" name={role.name} defaultChecked={role.work !== null} className="h-5 w-5 accent-mag" />
-                            {role.label}
-                          </label>
-                          <label className="hidden text-sm font-medium group-has-[:checked]/role:block">
-                            Past work as {role.name} (public, one job per line)
-                            <textarea name={`${role.name}_work`} rows={3} maxLength={2000} defaultValue={role.work ?? ""} className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base font-normal" />
-                          </label>
-                        </fieldset>
-                      ))}
-                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm font-medium">
-                        <label>
-                          Instagram
-                          <input name="instagram" maxLength={200} defaultValue={row.instagram} placeholder="@name" className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base font-normal" />
-                        </label>
-                        <label>
-                          TikTok
-                          <input name="tiktok" maxLength={200} defaultValue={row.tiktok} placeholder="tiktok.com/@name" className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base font-normal" />
-                        </label>
-                      </div>
-                      <label htmlFor={`links-${row.id}`} className="mt-3 block text-sm font-medium">
-                        Other social links (public, one per line)
-                      </label>
-                      <textarea
-                        id={`links-${row.id}`}
-                        name="links"
-                        rows={3}
-                        maxLength={2500}
-                        defaultValue={row.links.join("\n")}
-                        placeholder={"facebook.com/name\nyoutube.com/@name"}
-                        className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 text-base"
-                      />
-                      <SubmitButton className="mt-2 min-h-[44px] rounded-xl st-btn px-5 text-sm font-medium">Save</SubmitButton>
-                      {row.age < 18 && <p className="mt-2 text-sm text-char/70">Under 18, so not shown on the website.</p>}
-                    </form>
-                  )}
+                  <DetailsForm row={row} />
                 </div>
 
                 <div className="mt-3 inline-flex flex-wrap gap-2 align-top">
