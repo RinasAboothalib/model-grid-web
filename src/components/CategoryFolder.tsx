@@ -3,11 +3,19 @@
 import * as React from "react"
 import { FrostedFolderLookbook } from "@/components/ui/frosted-folder-lookbook"
 import InquiryDrawer, { type InquiryMode } from "@/components/InquiryDrawer"
+import CopyLinkButton from "@/components/CopyLinkButton"
+import { CATEGORIES } from "@/lib/categories"
 import { BRAND_LOGO_DARK, type BookingTalent } from "@/data/roster"
 import type { PublicModel } from "@/lib/server/models"
 
+type Liked = { name: string; path: string }
+const LIKED_KEY = "mg-liked"
+const MAX_LIKED = 10 // keeps the message inside the booking form's limit
+
+const profilePath = (model: PublicModel) => `/roster/${CATEGORIES.find((c) => c.id === model.category)?.slug}/${model.id}`
+
 /** The written page of a model's case file. */
-function ModelFile({ model, onBook, onPreview }: { model: PublicModel; onBook: () => void; onPreview: (src: string) => void }) {
+function ModelFile({ model, liked, onLike, onBook, onPreview }: { model: PublicModel; liked: boolean; onLike: () => void; onBook: () => void; onPreview: (src: string) => void }) {
   return (
     <article
       data-lenis-prevent
@@ -63,17 +71,42 @@ function ModelFile({ model, onBook, onPreview }: { model: PublicModel; onBook: (
           ))}
         </div>
       )}
-      <button type="button" onClick={onBook} className="mt-4 min-h-[44px] rounded-full bg-mag px-6 font-sans text-sm font-semibold text-paper hover:bg-deep">
-        Book {model.name}
-      </button>
+      <div className="mt-4 flex flex-wrap gap-2 font-sans text-sm font-semibold">
+        <button type="button" onClick={onBook} className="min-h-[44px] rounded-full bg-mag px-6 text-paper hover:bg-deep">
+          Book {model.name}
+        </button>
+        <button type="button" onClick={onLike} aria-pressed={liked} className="min-h-[44px] rounded-full border border-ink px-6 hover:bg-ink hover:text-paper aria-pressed:bg-ink aria-pressed:text-paper">
+          {liked ? "♥ Liked" : "♡ Like"}
+        </button>
+        <CopyLinkButton path={profilePath(model)} className="min-h-[44px] rounded-full border border-ink px-6 hover:bg-ink hover:text-paper" />
+      </div>
     </article>
   )
 }
 
-export default function CategoryFolder({ models }: { models: PublicModel[] }) {
-  const [openId, setOpenId] = React.useState<string | null>(null)
+export default function CategoryFolder({ models, startOpen = false }: { models: PublicModel[]; startOpen?: boolean }) {
+  const [openId, setOpenId] = React.useState<string | null>(startOpen ? models[0].id : null)
   const [talent, setTalent] = React.useState<BookingTalent | null>(null)
   const [mode, setMode] = React.useState<InquiryMode>("brand")
+  // Kept in the browser, so the list survives moving between Models and Influencers.
+  const [liked, setLiked] = React.useState<Liked[]>([])
+  React.useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIKED_KEY) ?? "[]")
+      if (Array.isArray(saved)) setLiked(saved)
+    } catch {} // private browsing or a damaged value: start empty
+  }, [])
+  const saveLiked = (next: Liked[]) => {
+    setLiked(next)
+    try {
+      localStorage.setItem(LIKED_KEY, JSON.stringify(next))
+    } catch {}
+  }
+  const toggleLike = (model: PublicModel) => {
+    const path = profilePath(model)
+    const rest = liked.filter((l) => l.path !== path)
+    saveLiked(rest.length < liked.length ? rest : [...liked, { name: model.name, path }].slice(-MAX_LIKED))
+  }
   const [preview, setPreview] = React.useState("")
   const dialog = React.useRef<HTMLDialogElement>(null)
   React.useEffect(() => {
@@ -102,6 +135,8 @@ export default function CategoryFolder({ models }: { models: PublicModel[] }) {
                 page={
                   <ModelFile
                     model={model}
+                    liked={liked.some((l) => l.path === profilePath(model))}
+                    onLike={() => toggleLike(model)}
                     onPreview={setPreview}
                     onBook={() => {
                       setMode("brand")
@@ -114,6 +149,24 @@ export default function CategoryFolder({ models }: { models: PublicModel[] }) {
           )
         })}
       </div>
+      {liked.length > 0 && (
+        <div className="sticky bottom-4 z-30 mx-auto mt-8 flex w-fit max-w-full items-center gap-2 rounded-full bg-paper p-2 pl-5 text-sm font-semibold text-ink shadow-2xl">
+          <span>♥ {liked.length} liked</span>
+          <button type="button" onClick={() => saveLiked([])} className="min-h-[44px] shrink-0 px-3 underline underline-offset-4">
+            Clear
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("brand")
+              setTalent({ talentName: liked.map((l) => l.name).join(", "), title: liked.map((l) => window.location.origin + l.path).join(" , ") })
+            }}
+            className="min-h-[44px] shrink-0 rounded-full bg-mag px-5 text-paper hover:bg-deep"
+          >
+            Send to Model Grid
+          </button>
+        </div>
+      )}
       {/* Native dialog: Esc closes it and focus returns to the photo. A click anywhere off the picture closes it too. */}
       <dialog
         ref={dialog}
