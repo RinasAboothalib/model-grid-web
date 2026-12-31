@@ -88,7 +88,7 @@ export default function CategoryFolder({ models, startOpen = false }: { models: 
   const [openId, setOpenId] = React.useState<string | null>(startOpen ? models[0].id : null)
   const [talent, setTalent] = React.useState<BookingTalent | null>(null)
   const [mode, setMode] = React.useState<InquiryMode>("brand")
-  // Kept in the browser, so the list survives moving between Models and Influencers.
+  // Kept in the browser, so the list survives moving between folders.
   const [liked, setLiked] = React.useState<Liked[]>([])
   React.useEffect(() => {
     try {

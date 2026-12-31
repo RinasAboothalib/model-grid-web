@@ -1,4 +1,4 @@
 export const CATEGORIES = [
   { id: "model", slug: "models", label: "Models" },
-  { id: "influencer", slug: "influencers", label: "Influencers" },
+  { id: "influencer", slug: "presenters", label: "Presenters" },
 ]
