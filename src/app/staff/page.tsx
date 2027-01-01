@@ -244,7 +244,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             ) : (
               <>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                  {[row.model_work !== null && "Model", row.influencer_work !== null && "Influencer", row.height_cm !== null && `${row.height_cm} cm`, row.dress_size && `Size ${row.dress_size}`, (row.age === null || row.height_cm === null || !row.dress_size) && "Details missing", row.shoot_preference]
+                  {[row.model_work !== null && "Model", row.influencer_work !== null && "Influencer", row.height_cm !== null && `${row.height_cm} cm`, row.dress_size && `Size ${row.dress_size}`, (row.age === null || !row.gender || row.height_cm === null) && "Details missing", row.shoot_preference]
                     .filter(Boolean)
                     .map((chip) => (
                       <span key={String(chip)} className="rounded-full bg-white/70 px-3 py-1 capitalize">

@@ -45,8 +45,8 @@ export async function POST(request: Request) {
     const sql = db()
     await Promise.all(photos.map((bytes, i) => putPhoto(keys[i], bytes)))
     await sql.transaction([
-      sql`INSERT INTO people (id, full_name, phone, instagram, tiktok, age, guardian_phone, height_cm, dress_size, shoot_preference)
-          VALUES (${id}, ${data.fullName}, ${data.phone}, ${data.instagram}, ${data.tiktok}, ${Number(data.age)},
+      sql`INSERT INTO people (id, full_name, phone, instagram, tiktok, age, gender, guardian_phone, height_cm, dress_size, shoot_preference)
+          VALUES (${id}, ${data.fullName}, ${data.phone}, ${data.instagram}, ${data.tiktok}, ${Number(data.age)}, ${data.gender},
                   ${data.guardianPhone}, ${Number(data.height)}, ${data.dressSize}, ${data.shootPreference})`,
       sql`INSERT INTO applications (person_id, status) VALUES (${id}, ${staff ? "approved" : "new"})`,
       ...(staff ? [sql`INSERT INTO models (person_id) VALUES (${id})`] : []),

@@ -55,14 +55,13 @@ export async function saveDetails(form: FormData) {
   const model = form.has("model") || !influencer // everyone approved is at least one of the two
   const id = String(form.get("id"))
   const data = readApplication((key) => String(form.get(key) ?? ""))
-  // Instagram and TikTok may be left empty here; sign-ups must answer them.
-  for (const field of (Object.keys(data) as Field[]).filter((f) => f !== "instagram" && f !== "tiktok")) {
+  for (const field of Object.keys(data) as Field[]) {
     const error = fieldError(field, data)
     if (error) return error
   }
   const sql = db()
   await sql.transaction([
-    sql`UPDATE people SET full_name = ${data.fullName}, phone = ${data.phone}, age = ${Number(data.age)}, guardian_phone = ${data.guardianPhone},
+    sql`UPDATE people SET full_name = ${data.fullName}, phone = ${data.phone}, age = ${Number(data.age)}, gender = ${data.gender}, guardian_phone = ${data.guardianPhone},
           height_cm = ${Number(data.height)}, dress_size = ${data.dressSize}, shoot_preference = ${data.shootPreference},
           instagram = ${data.instagram}, tiktok = ${data.tiktok}, updated_at = now() WHERE id = ${id}`,
     model

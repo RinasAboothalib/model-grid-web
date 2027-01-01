@@ -2,6 +2,7 @@ import * as React from "react"
 import { ViewTransition } from "react"
 import { useRouter } from "next/navigation"
 import { CATEGORIES } from "@/lib/categories"
+import ModelSignup from "@/components/ModelSignup"
 import EditorialImage from "@/components/EditorialImage"
 import type { InquiryMode } from "@/components/InquiryDrawer"
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook"
@@ -140,6 +141,7 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
       .map((m): FolderSheet => ({ id: m.id, image: m.photos[0], alt: m.name, title: m.name })),
   }))
 
+  const [signupRun, setSignupRun] = React.useState(0)
   const compSectionRef = React.useRef<HTMLElement | null>(null)
   const ctaSectionRef = React.useRef<HTMLElement | null>(null)
 
@@ -215,22 +217,14 @@ export default function Sections({ models, onOpenLightbox, onOpenInquiry }: Sect
         id="signup"
         data-flow-stop="signup"
         aria-labelledby="signup-title"
-        className="flex min-h-[100svh] flex-col justify-center py-14 text-center md:min-h-0 text-[var(--flow-fg)] md:py-28"
+        className="py-14 md:py-28"
       >
-        <div className="mx-auto w-[min(820px,100%-44px)]">
-          <h2 id="signup-title" className="editorial-display">
-            Interested in <em className="italic font-semibold text-[var(--flow-accent)]">modeling</em>?
-          </h2>
-          <p className="mx-auto mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--flow-muted)]">
-            No agency experience required. Tell us where you are based and share your portfolio or Instagram.
-          </p>
-          <button
-            type="button"
-            onClick={() => onOpenInquiry("model")}
-            className="mt-9 inline-flex min-h-[48px] items-center rounded-full bg-paper px-8 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-mag transition-colors duration-200 hover:bg-cream"
-          >
-            Sign up as a model
-          </button>
+        <h2 id="signup-title" className="sr-only">
+          Sign up as a model
+        </h2>
+        <div className="group on-page mx-auto flex w-[min(1220px,100%-44px)] flex-col text-[var(--flow-fg)]">
+          {/* A new key starts an empty form after one is sent. */}
+          <ModelSignup key={signupRun} inline onClose={() => setSignupRun(signupRun + 1)} />
         </div>
       </section>
 

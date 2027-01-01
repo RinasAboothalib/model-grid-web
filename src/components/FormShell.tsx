@@ -1,15 +1,12 @@
 import * as React from "react"
-import { ChevronLeft } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 
 /** A blank in the sentence: what has been typed, its placeholder, and whether this step fills it. */
 export type Blank = { value: string; placeholder: string; active?: boolean }
 
 interface FormShellProps {
   title: string
-  cardTitle: string
   sentence: (string | Blank)[]
-  rows: { label: string; value: string }[]
-  stepName: string
   index: number
   total: number
   error: string
@@ -21,85 +18,66 @@ interface FormShellProps {
   children: React.ReactNode
 }
 
-/** One question at a time, under a sentence that writes itself and beside a running summary. */
+/** One question at a time, under a sentence that writes itself. Inside a `group on-page` element it takes light colours, for the pink page. */
 export default function FormShell(props: FormShellProps) {
   const { index, total } = props
-  const number = String(index + 1).padStart(2, "0")
 
   return (
-    // Sized by its own width, so it also works inside the narrow staff page.
-    <div className="mt-6 flex flex-1 flex-col [container-type:inline-size]">
-      <form onSubmit={props.onSubmit} noValidate className="grid flex-1 content-start gap-x-10 gap-y-6 [@container(min-width:700px)]:grid-cols-[250px_minmax(0,1fr)]">
-        <aside>
-          <p className="text-sm font-semibold uppercase tracking-[0.12em]">{props.title}</p>
-          <p className="mt-1 text-xs uppercase tracking-[0.14em] text-char/60" aria-live="polite">
-            Step {index + 1} / {total} · {props.stepName}
-          </p>
-          <div className="mt-6 hidden border border-ink [@container(min-width:700px)]:block">
-            <p className="bg-ink px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-paper">{props.cardTitle}</p>
-            <dl className="divide-y divide-ink/10 bg-paper">
-              {props.rows.map((row) => (
-                <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-char/55">{row.label}</dt>
-                  <dd className="min-w-0 truncate text-sm font-medium">{row.value || "—"}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </aside>
+    <form onSubmit={props.onSubmit} noValidate className="flex w-full flex-1 flex-col">
+      <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+        <p>{props.title}</p>
+        <p aria-live="polite" className="tabular-nums">
+          <span className="sr-only">Step </span>
+          {index + 1} / {total}
+        </p>
+      </div>
+      <div aria-hidden="true" className="mt-3 h-0.5 bg-ink/15 group-[.on-page]:bg-cream/30">
+        <div className="h-full bg-mag transition-[width] duration-500 group-[.on-page]:bg-cream" style={{ width: `${((index + 1) / total) * 100}%` }} />
+      </div>
 
-        <div className="flex min-w-0 flex-col">
-          <p className="font-serif text-2xl font-semibold leading-[1.6] [@container(min-width:700px)]:text-3xl [@container(min-width:700px)]:leading-[1.6]">
-            {props.sentence.map((part, i) =>
-              typeof part === "string" ? (
-                part
-              ) : (
-                <span
-                  key={i}
-                  className={
-                    "break-words border-b-2 px-1.5 " +
-                    (part.active ? "border-mag bg-mag/15 " : "border-ink/20 ") +
-                    (part.value ? "text-mag" : "text-char/35")
-                  }
-                >
-                  {part.value || part.placeholder}
-                </span>
-              ),
-            )}
-          </p>
-
-          <div className="mt-5 h-0.5 bg-ink/10">
-            <div className="h-full bg-mag transition-all duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
-          </div>
-
-          <div className="mt-6 flex-1">
-            <p className="mb-3 text-xs uppercase tracking-[0.16em] text-char/55">{number}</p>
-            {props.children}
-          </div>
-
-          <div className="sticky bottom-0 bg-cream pb-2 pt-4">
-            {props.error && (
-              <p role="alert" className="mb-2 text-sm font-medium text-mag">
-                {props.error}
-              </p>
-            )}
-            {props.note && <p className="mb-2 text-xs text-char/65">{props.note}</p>}
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={props.onBack}
-                disabled={index === 0 || props.busy}
-                className="inline-flex min-h-[48px] items-center gap-1 pr-3 text-sm font-semibold disabled:invisible"
+      <div className="mt-8 grid flex-1 content-start gap-10 group-[.on-page]:md:mt-14 group-[.on-page]:md:grid-cols-2 group-[.on-page]:md:gap-20">
+        <p className="font-serif text-[1.75rem] font-semibold leading-[1.5] group-[.on-page]:md:text-5xl group-[.on-page]:md:leading-[1.4]">
+          {props.sentence.map((part, i) =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <span
+                key={i}
+                className={
+                  "break-words border-b-2 italic transition-colors duration-300 " +
+                  (part.active
+                    ? "border-mag text-mag group-[.on-page]:border-cream group-[.on-page]:text-cream"
+                    : part.value
+                      ? "border-transparent text-mag group-[.on-page]:text-cream"
+                      : "border-ink/20 text-char/50 group-[.on-page]:border-cream/30 group-[.on-page]:text-cream/70")
+                }
               >
-                <ChevronLeft className="h-4 w-4" /> Back
-              </button>
-              <button type="submit" disabled={props.busy} className="min-h-[52px] bg-mag px-10 text-sm font-semibold text-paper hover:bg-deep disabled:opacity-60">
-                {props.submitLabel}
-              </button>
-            </div>
+                {part.value || part.placeholder}
+              </span>
+            ),
+          )}
+        </p>
+
+        <div className="flex min-h-[320px] flex-col">
+          <div className="flex-1">{props.children}</div>
+          {props.error && (
+            <p role="alert" className="mt-5 text-sm font-semibold text-mag group-[.on-page]:text-cream">
+              {props.error}
+            </p>
+          )}
+          {props.note && <p className="mt-5 text-xs leading-relaxed text-char/75 group-[.on-page]:text-cream">{props.note}</p>}
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <button type="button" onClick={props.onBack} disabled={index === 0 || props.busy} className="inline-flex min-h-[48px] items-center gap-2 pr-3 text-sm font-semibold hover:underline disabled:invisible">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              Back
+            </button>
+            <button type="submit" disabled={props.busy} className="inline-flex min-h-[52px] items-center gap-3 rounded-full bg-mag px-8 text-sm font-semibold text-paper transition-transform hover:bg-deep active:scale-[.97] disabled:opacity-60 group-[.on-page]:bg-paper group-[.on-page]:text-mag group-[.on-page]:hover:bg-cream">
+              {props.submitLabel}
+              {!props.busy && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
+            </button>
           </div>
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }

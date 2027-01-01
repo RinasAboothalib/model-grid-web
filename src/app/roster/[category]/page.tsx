@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 import { ViewTransition } from "react"
 import { notFound } from "next/navigation"
 import CategoryFolder from "@/components/CategoryFolder"
@@ -15,12 +16,13 @@ export default async function Page({ params }: { params: Promise<{ category: str
 
   return (
     <ViewTransition name={`folder-${folder.slug}`} share="morph" default="none">
-      <main className="min-h-screen bg-ink px-[22px] py-10 text-cream">
+      <main className="min-h-screen bg-ink px-4 py-6 text-cream sm:px-[22px] sm:py-10">
         <div className="mx-auto max-w-[1220px]">
-          <Link href="/#roster" className="inline-block py-3 text-sm underline underline-offset-4">
+          <Link href="/#roster" className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-paper pl-4 pr-5 text-sm font-semibold text-ink hover:bg-mag hover:text-paper">
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             Back to the site
           </Link>
-          <h1 className="editorial-display mt-4">{folder.label}</h1>
+          <h1 className="editorial-display mt-8">{folder.label}</h1>
           {models.length === 0 && <p className="mt-6">No one in this folder yet.</p>}
           <CategoryFolder models={models} />
         </div>

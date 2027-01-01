@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS people (
 ALTER TABLE people ALTER COLUMN age DROP NOT NULL;
 ALTER TABLE people ALTER COLUMN height_cm DROP NOT NULL;
 
+-- For the Female / Male filter on the website. Empty until the person or staff say which.
+ALTER TABLE people ADD COLUMN IF NOT EXISTS gender text;
+ALTER TABLE people DROP CONSTRAINT IF EXISTS people_gender_check,
+  ADD CONSTRAINT people_gender_check CHECK (gender IN ('female', 'male', 'prefer not to say'));
+
 -- Where each person's sign-up has got to. Only approved people can be booked or shown.
 CREATE TABLE IF NOT EXISTS applications (
   person_id  uuid PRIMARY KEY REFERENCES people (id) ON DELETE CASCADE,
@@ -51,7 +56,7 @@ CREATE TABLE IF NOT EXISTS photos (
   UNIQUE (person_id, position)
 );
 
--- Extra social links; Instagram and TikTok stay on people because every applicant answers them.
+-- Social pages on any site. people.instagram and people.tiktok hold what earlier sign-ups and staff entered.
 CREATE TABLE IF NOT EXISTS social_links (
   person_id uuid NOT NULL REFERENCES people (id) ON DELETE CASCADE,
   url       text NOT NULL,

@@ -2,7 +2,7 @@ import { socialLinks } from "../social"
 import { db } from "./db"
 import { photoUrl } from "./s3"
 
-export type PublicModel = { category: string; id: string; name: string; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[]; links: { label: string; href: string }[] }
+export type PublicModel = { category: string; id: string; name: string; gender: string | null; heightCm: number; dressSize: string; shoots: string; work: string[]; photos: string[]; links: { label: string; href: string }[] }
 
 const SHOOTS: Record<string, string> = { fashion: "Fashion", commercial: "Commercial", both: "Fashion & commercial" }
 
@@ -11,6 +11,7 @@ const SAMPLES: PublicModel[] = Array.from({ length: 12 }, (_, i) => ({
   id: `sample-${i + 1}`,
   category: i % 2 ? "influencer" : "model",
   name: `Sample ${i + 1}`,
+  gender: i % 4 < 2 ? "female" : "male",
   heightCm: 164 + ((i * 5) % 17),
   dressSize: ["S", "M", "XS", "L"][i % 4],
   shoots: Object.values(SHOOTS)[i % 3],
@@ -40,6 +41,7 @@ export async function getApprovedModels(): Promise<PublicModel[]> {
         id: row.id,
         category: row.category,
         name: row.full_name.trim().split(/\s+/)[0],
+        gender: row.gender === "prefer not to say" ? null : row.gender,
         heightCm: row.height_cm,
         dressSize: row.dress_size,
         links: socialLinks(row.instagram, row.tiktok, row.links),

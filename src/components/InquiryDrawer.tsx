@@ -99,7 +99,7 @@ export default function InquiryDrawer({
     return { value: text.length > 48 ? text.slice(0, 48) + "…" : text, placeholder, active: step === i }
   }
   const current = answers[step]
-  const inputClass = "mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+  const inputClass = "mt-5 w-full rounded-none border-0 border-b-2 border-ink/25 bg-transparent px-0 py-3 text-2xl placeholder:text-char/50 focus:border-mag focus:outline-none"
 
   return (
     <div
@@ -127,7 +127,7 @@ export default function InquiryDrawer({
             </button>
           </div>
 
-          <div className="mt-6 inline-flex rounded-lg bg-sand p-1" role="tablist" aria-label="Inquiry type">
+          <div className="my-6 inline-flex rounded-lg bg-sand p-1" role="tablist" aria-label="Inquiry type">
             <button
               type="button"
               role="tab"
@@ -201,22 +201,19 @@ export default function InquiryDrawer({
           ) : (
             <FormShell
               title="Book talent"
-              cardTitle="Your casting brief"
               sentence={["I’m ", blank(0, "name"), ". Reach me at ", blank(1, "contact"), ". I’m casting for ", blank(2, "your shoot"), "."]}
-              rows={answers.map((a) => ({ label: a.label, value: a.value.trim() }))}
-              stepName={current.label}
               index={step}
               total={answers.length}
               error={error}
               busy={sending}
-              submitLabel={sending ? "Sending…" : step < 2 ? "Continue →" : "Send casting brief"}
+              submitLabel={sending ? "Sending…" : step < 2 ? "Continue" : "Send casting brief"}
               onBack={() => {
                 setStep(step - 1)
                 setError("")
               }}
               onSubmit={handleSubmit}
             >
-              <label htmlFor="mg-brand" className="block text-lg font-semibold">
+              <label htmlFor="mg-brand" className="block text-xl font-semibold">
                 {current.ask}
               </label>
               {step === 2 ? (
@@ -228,7 +225,7 @@ export default function InquiryDrawer({
                   value={current.value}
                   onChange={(e) => current.set(e.target.value)}
                   placeholder={current.placeholder}
-                  className={inputClass + " resize-none text-base"}
+                  className={inputClass + " resize-none"}
                 />
               ) : (
                 <input

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { PHOTO_COUNT, PHOTO_MAX_BYTES } from "@/lib/application"
+import { PHOTO_SLOTS, PHOTO_MAX_BYTES } from "@/lib/application"
 import { isStaff } from "@/lib/server/auth"
 import { db } from "@/lib/server/db"
 import { toWebp } from "@/lib/server/photo"
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const id = String(form?.get("id") ?? "")
   const position = Number(form?.get("position"))
   const file = form?.get("photo")
-  if (!/^[0-9a-f-]{36}$/.test(id) || !Number.isInteger(position) || position < 1 || position > PHOTO_COUNT || !(file instanceof File)) return fail("Invalid request.")
+  if (!/^[0-9a-f-]{36}$/.test(id) || !Number.isInteger(position) || position < 1 || position > PHOTO_SLOTS || !(file instanceof File)) return fail("Invalid request.")
   if (file.size > PHOTO_MAX_BYTES) return fail("That photo is too large.")
   const webp = await toWebp(file)
   if (!webp) return fail("That file isn’t a photo.")

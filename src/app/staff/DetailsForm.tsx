@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { DRESS_SIZES, SHOOT_PREFERENCES } from "@/lib/application"
+import { DRESS_SIZES, GENDERS, SHOOT_PREFERENCES } from "@/lib/application"
 import { saveDetails } from "./actions"
 
 const box = "mt-2 w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base font-normal"
@@ -43,13 +43,22 @@ export default function DetailsForm({ row }: { row: Record<string, any> }) {
           <input name="age" type="number" required min={5} max={90} defaultValue={row.age ?? ""} className={box} />
         </label>
         <label>
+          Gender
+          <select name="gender" required defaultValue={row.gender ?? ""} className={box + " capitalize"}>
+            <option value="">Choose</option>
+            {GENDERS.map((gender) => (
+              <option key={gender}>{gender}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Height (cm)
           <input name="height" type="number" required min={90} max={230} defaultValue={row.height_cm ?? ""} className={box} />
         </label>
         <label>
           Dress size
-          <select name="dressSize" required defaultValue={row.dress_size} className={box}>
-            <option value="">Choose</option>
+          <select name="dressSize" defaultValue={row.dress_size} className={box}>
+            <option value="">Not set</option>
             {DRESS_SIZES.map((size) => (
               <option key={size}>{size}</option>
             ))}

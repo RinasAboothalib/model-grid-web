@@ -28,13 +28,13 @@ const SITES: [RegExp, string][] = [
   [/(^|\.)pinterest\.com$/, "Pinterest"],
 ]
 
-/** Any web link, one per line. Lines that aren't links come back in `bad`. */
+/** Any web links, on separate lines or spaced apart. A bare @name is Instagram. What isn't a link comes back in `bad`. */
 export function parseLinks(text: string) {
   const links: string[] = []
   const bad: string[] = []
-  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+  for (const line of text.split(/,?\s+/).filter(Boolean)) {
     try {
-      const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(line) ? line : `https://${line}`)
+      const url = new URL(line.startsWith("@") ? instagramUrl(line) : /^[a-z][a-z\d+.-]*:/i.test(line) ? line : `https://${line}`)
       if (!/^https?:$/.test(url.protocol) || !/\.[a-z]{2,}$/i.test(url.hostname) || url.username || url.href.length > 300) throw 0
       if (!links.includes(url.href)) links.push(url.href)
     } catch {

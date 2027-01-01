@@ -1,6 +1,7 @@
 import * as React from "react"
-import { CheckCircle2, ImagePlus } from "lucide-react"
-import { DRESS_SIZES, EMPTY_APPLICATION, PHOTO_COUNT, SHOOT_PREFERENCES, fieldError, type Field } from "@/lib/application"
+import { CheckCircle2, Plus, X } from "lucide-react"
+import { EMPTY_APPLICATION, GENDERS, PHOTO_COUNT, SHOOT_PREFERENCES, fieldError, linksMissing, type Field } from "@/lib/application"
+import { socialLinks } from "@/lib/social"
 import { compressImage } from "@/lib/compress-image"
 import FormShell, { type Blank } from "@/components/FormShell"
 
@@ -13,35 +14,20 @@ type Step = {
   options?: string[]
 }
 
-const NAMES: Record<Field | "photos", string> = {
-  fullName: "Name",
-  phone: "WhatsApp",
-  instagram: "Instagram",
-  photos: "Photos",
-  age: "Age",
-  guardianPhone: "Guardian",
-  height: "Height",
-  dressSize: "Dress size",
-  shootPreference: "Shoots",
-  tiktok: "TikTok",
-  links: "Other links",
-}
-
 const STEPS: Step[] = [
   { field: "fullName", title: "What’s your full name?", placeholder: "Ayesha Perera" },
   { field: "phone", title: "Your WhatsApp number?", hint: "So we can reply about shortlisting.", placeholder: "+94 77 123 4567", inputMode: "tel" },
-  { field: "instagram", title: "Your Instagram handle?", hint: "Shown on our website if you’re approved, and so is your TikTok.", placeholder: "@yourhandle" },
+  { field: "links", title: "Where can we find you online?", hint: "Any social media, one link per line. Just @name means Instagram. Shown on our website if you’re approved.", placeholder: "@yourname\ntiktok.com/@yourname\nfacebook.com/yourname" },
   { field: "photos", title: `Add ${PHOTO_COUNT} recent photos`, hint: "Clear, natural light, no heavy filters." },
   { field: "age", title: "How old are you?", placeholder: "21", inputMode: "numeric" },
+  { field: "gender", title: "What’s your gender?", hint: "Clients can filter by female or male on our website.", options: GENDERS },
   { field: "guardianPhone", title: "Parent or guardian’s number?", hint: "Needed for anyone under 18.", placeholder: "+94 77 123 4567", inputMode: "tel" },
   { field: "height", title: "How tall are you?", hint: "In centimetres. 5′5″ is 165 cm.", placeholder: "165", inputMode: "numeric" },
-  { field: "dressSize", title: "Your dress size?", options: DRESS_SIZES },
   { field: "shootPreference", title: "What would you like to shoot?", options: SHOOT_PREFERENCES },
-  { field: "tiktok", title: "A link to your TikTok", hint: "No TikTok? Type “none”.", placeholder: "tiktok.com/@you", inputMode: "url" },
-  { field: "links", title: "Any other social links?", hint: "Facebook, YouTube, X, Snapchat, anything. One per line, or leave it empty.", placeholder: "facebook.com/you\nyoutube.com/@you", inputMode: "url" },
 ]
 
-export default function ModelSignup({ onClose, staff }: { onClose: () => void; staff?: boolean }) {
+export default function ModelSignup({ onClose, staff, inline }: { onClose: () => void; staff?: boolean; inline?: boolean }) {
+  const inputId = React.useId() // the page and the pop-up can both show this form
   const [data, setData] = React.useState(EMPTY_APPLICATION)
   const [photos, setPhotos] = React.useState<{ file: File; url: string }[]>([])
   const [index, setIndex] = React.useState(0)
@@ -52,6 +38,7 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
   const steps = STEPS.filter((s) => s.field !== "guardianPhone" || (data.age !== "" && Number(data.age) < 18))
   const step = steps[index]
   const last = index === steps.length - 1
+  // On the page itself, focusing the first question would scroll visitors down to it on arrival.
 
   const set = (field: Field, value: string) => {
     setData((d) => ({ ...d, [field]: value }))
@@ -96,7 +83,7 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
     const problem =
       step.field === "photos"
         ? photos.length === PHOTO_COUNT ? "" : `Please add ${PHOTO_COUNT} photos.`
-        : fieldError(step.field, data)
+        : fieldError(step.field, data) || (step.field === "links" ? linksMissing(data) : "")
     if (problem) return setError(problem)
     setError("")
     if (last) void submit()
@@ -106,12 +93,12 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
   if (done) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <CheckCircle2 className="h-12 w-12 text-mag" />
+        <CheckCircle2 className="h-12 w-12 text-mag group-[.on-page]:text-cream" />
         <h3 className="mt-4 font-serif text-3xl font-semibold">{staff ? "Model added." : "Thanks for your interest."}</h3>
-        <p className="mt-3 max-w-[32ch] text-sm text-char/80">
+        <p className="mt-3 max-w-[32ch] text-sm text-char/80 group-[.on-page]:text-cream">
           {staff ? "They are now in Available to book." : "We have your details and will get back to you about shortlisting."}
         </p>
-        <button type="button" onClick={onClose} className="mt-8 min-h-[48px] rounded-full bg-mag px-10 text-sm font-semibold text-paper">
+        <button type="button" onClick={onClose} className="mt-8 min-h-[48px] rounded-full bg-mag px-10 text-sm font-semibold text-paper group-[.on-page]:bg-paper group-[.on-page]:text-mag">
           Done
         </button>
       </div>
@@ -123,28 +110,23 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
     placeholder,
     active: step.field === field,
   })
-  const value = (field: Field | "photos") =>
-    field === "photos" ? (photos.length ? `${photos.length} of ${PHOTO_COUNT}` : "") : data[field]
 
   return (
     <FormShell
       title={staff ? "Add a model" : "Apply as a model"}
-      cardTitle={staff ? "New model" : "Your application"}
       sentence={[
         "I’m ", blank("fullName", "name"), ", ", blank("age", "age"), " years old and ", blank("height", "height", " cm"),
-        " tall. I wear size ", blank("dressSize", "size"), " and want to shoot ", blank("shootPreference", "kind of"),
-        " work. Find me at ", blank("instagram", "Instagram"), ".",
+        " tall and want to shoot ", blank("shootPreference", "kind of"), " work. Find me on ",
+        { value: [...new Set(socialLinks("", "", [data.links]).map((l) => l.label))].join(", "), placeholder: "social media", active: step.field === "links" }, ".",
       ]}
-      rows={steps.map((item) => ({ label: NAMES[item.field], value: value(item.field) }))}
-      stepName={NAMES[step.field]}
       index={index}
       total={steps.length}
       error={error}
       busy={busy}
-      submitLabel={busy ? "Please wait…" : last ? (staff ? "Add model" : "Send application") : "Continue →"}
+      submitLabel={busy ? "Please wait…" : last ? (staff ? "Add model" : "Send application") : "Continue"}
       note={
         last && !staff
-          ? "By sending, you agree that Model Grid may store these details and photos to review your application and, if you’re approved and 18 or over, show your first name, photos, sizes, social links and past work on this website."
+          ? "By sending, you agree that Model Grid may store these details and photos to review your application and, if you’re approved and 18 or over, show your first name, gender, photos, height, social links and past work on this website."
           : null
       }
       onBack={() => {
@@ -154,48 +136,56 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
       onSubmit={next}
     >
       <div key={step.field}>
-        <label htmlFor="mg-step" className="block text-lg font-semibold">
+        <label htmlFor={inputId} className="block text-xl font-semibold">
           {step.title}
         </label>
-        {step.hint && <p className="mt-1 text-sm text-char/75">{step.hint}</p>}
+        {step.hint && <p className="mt-1 text-sm text-char/75 group-[.on-page]:text-cream">{step.hint}</p>}
 
         {step.field === "photos" ? (
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {photos.map((photo, i) => (
-              <button
-                key={photo.url}
-                type="button"
-                aria-label={`Remove photo ${i + 1}`}
-                onClick={() => setPhotos((p) => p.filter((_, n) => n !== i))}
-                className="relative aspect-[4/5] overflow-hidden rounded-md"
-              >
-                <img src={photo.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
-                <span className="absolute bottom-2 right-2 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">Remove</span>
-              </button>
-            ))}
-            {photos.length < PHOTO_COUNT && (
-              <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-ink/25 text-sm text-char/75">
-                <ImagePlus className="h-7 w-7" />
-                {busy ? "Compressing…" : "Add photos"}
-                <input
-                  id="mg-step"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  disabled={busy}
-                  className="sr-only"
-                  onChange={(e) => {
-                    // Copy before clearing: the FileList empties when the value is reset.
-                    const files = Array.from(e.target.files ?? [])
-                    e.target.value = ""
-                    void addPhotos(files)
-                  }}
-                />
-              </label>
-            )}
+          <div className="relative mt-5 grid grid-cols-3 gap-3">
+            <input
+              id={inputId}
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={busy || photos.length === PHOTO_COUNT}
+              className="peer sr-only"
+              onChange={(e) => {
+                // Copy before clearing: the FileList empties when the value is reset.
+                const files = Array.from(e.target.files ?? [])
+                e.target.value = ""
+                void addPhotos(files)
+              }}
+            />
+            {Array.from({ length: PHOTO_COUNT }, (_, i) => {
+              const photo = photos[i]
+              return photo ? (
+                <button
+                  key={photo.url}
+                  type="button"
+                  aria-label={`Remove photo ${i + 1}`}
+                  onClick={() => setPhotos((p) => p.filter((_, n) => n !== i))}
+                  className="relative aspect-[3/4] overflow-hidden rounded-xl"
+                >
+                  <img src={photo.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                  <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink/80 text-paper">
+                    <X aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                </button>
+              ) : (
+                <label
+                  key={i}
+                  htmlFor={inputId}
+                  className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-ink/30 text-xs font-semibold outline-offset-2 hover:bg-ink/5 peer-focus-visible:outline peer-focus-visible:outline-2 group-[.on-page]:border-cream/50 group-[.on-page]:hover:bg-cream/10"
+                >
+                  <Plus aria-hidden="true" className="h-6 w-6" />
+                  {busy ? "Adding…" : `Photo ${i + 1}`}
+                </label>
+              )
+            })}
           </div>
         ) : step.options ? (
-          <div id="mg-step" role="radiogroup" className="mt-4 grid grid-cols-2 gap-2">
+          <div id={inputId} role="radiogroup" className="mt-5 flex flex-wrap gap-3">
             {step.options.map((option) => (
               <button
                 key={option}
@@ -204,8 +194,8 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
                 aria-checked={data[step.field as Field] === option}
                 onClick={() => set(step.field as Field, option)}
                 className={
-                  "min-h-[64px] border px-5 text-left text-base font-semibold capitalize " +
-                  (data[step.field as Field] === option ? "border-mag bg-mag text-paper" : "border-ink/20 bg-paper")
+                  "min-h-[52px] rounded-full border px-7 font-semibold transition-colors first-letter:uppercase " +
+                  (data[step.field as Field] === option ? "border-mag bg-mag text-paper group-[.on-page]:border-paper group-[.on-page]:bg-paper group-[.on-page]:text-mag" : "border-ink/30 hover:bg-ink/5 group-[.on-page]:border-cream/50 group-[.on-page]:hover:bg-cream/10")
                 }
               >
                 {option}
@@ -214,26 +204,25 @@ export default function ModelSignup({ onClose, staff }: { onClose: () => void; s
           </div>
         ) : step.field === "links" ? (
           <textarea
-            id="mg-step"
-            autoFocus
+            id={inputId}
+            autoFocus={!inline || index > 0}
             rows={4}
-            inputMode="url"
             value={data.links}
             placeholder={step.placeholder}
             onChange={(e) => set("links", e.target.value)}
-            className="mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+            className="mt-5 w-full rounded-none border-0 border-b-2 border-ink/25 bg-transparent px-0 py-3 text-2xl placeholder:text-char/50 focus:border-mag focus:outline-none group-[.on-page]:border-cream/40 group-[.on-page]:placeholder:text-cream/70 group-[.on-page]:focus:border-cream"
           />
         ) : (
           <input
-            id="mg-step"
-            autoFocus
+            id={inputId}
+            autoFocus={!inline || index > 0}
             type="text"
             inputMode={step.inputMode}
             enterKeyHint={last ? "send" : "next"}
             value={data[step.field]}
             placeholder={step.placeholder}
             onChange={(e) => set(step.field as Field, e.target.value)}
-            className="mt-4 w-full rounded-md border border-ink/20 bg-paper px-5 py-4 text-lg placeholder:text-char/40 focus:border-mag focus:outline-none"
+            className="mt-5 w-full rounded-none border-0 border-b-2 border-ink/25 bg-transparent px-0 py-3 text-2xl placeholder:text-char/50 focus:border-mag focus:outline-none group-[.on-page]:border-cream/40 group-[.on-page]:placeholder:text-cream/70 group-[.on-page]:focus:border-cream"
           />
         )}
       </div>
